@@ -1,0 +1,19 @@
+/* Android app boot splash — mirrors the native launch screen (pure black, ghost
+   150dp centred) so the native → web hand-off shows no jump. Black is fixed on
+   purpose: it must match the native window colour, not the app theme. */
+.android-splash {
+  position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center;
+  background: #000; opacity: 1; transition: opacity .3s cubic-bezier(.2, .8, .2, 1);
+  contain: strict;
+}
+.android-splash.is-leaving { opacity: 0; pointer-events: none; }
+.android-splash-error { position: absolute; top: calc(50% + 100px); width: min(320px, 90%); text-align: center; color: var(--foreground); }
+.android-splash-error p { margin-bottom: 12px; }
+.android-splash-ghost { position: relative; width: 150px; height: 150px; }
+.android-splash-ghost img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.android-splash.is-leaving .android-splash-ghost { animation: none; }
+@keyframes ceyo-ghost-float { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.025); } }
+@keyframes ceyo-ghost-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .android-splash-ghost, .android-splash-ghost::after { animation: none; }
+}
