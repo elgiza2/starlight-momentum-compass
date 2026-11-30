@@ -118,7 +118,10 @@ public class CeyoIslandService extends Service {
         try { startActivity(CeyoIntents.openIntent(this, path).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
         handler.postDelayed(this::finishIsland, 2500);
     }
-    private void fallback() { try { startActivity(new Intent(this, CeyoAssistantActivity.class).putExtra("no_island", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } finishIsland(); }
+    private void fallback() {
+        // Plain voice requests fall back to the floating call, never the full app; only "thoughts to tasks" keeps the dictation sheet.
+        Intent i = prefix.isEmpty() ? new Intent(this, CeyoVoiceLaunchActivity.class) : new Intent(this, CeyoAssistantActivity.class).putExtra("no_island", true).putExtra("prompt_prefix", prefix);
+        try { startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { } finishIsland(); }
     private void destroyRecognizer() { if (recognizer != null) { try { recognizer.cancel(); recognizer.destroy(); } catch (Exception ignored) { } recognizer = null; } }
     private void finishIsland() { done = true; handler.removeCallbacksAndMessages(null); destroyRecognizer();
         if (pill != null && wm != null) try { wm.removeView(pill); } catch (Exception ignored) { } pill = null;
