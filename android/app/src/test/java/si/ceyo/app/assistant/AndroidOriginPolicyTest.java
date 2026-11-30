@@ -11,9 +11,11 @@ public class AndroidOriginPolicyTest {
     @Test public void shellAndNativeBridgeUseOnlyTheAndroidDomain() throws Exception {
         String config = new String(Files.readAllBytes(Paths.get("../../capacitor.config.ts")), StandardCharsets.UTF_8);
         String bridge = new String(Files.readAllBytes(Paths.get("src/main/java/si/ceyo/app/assistant/MegsyBridge.java")), StandardCharsets.UTF_8);
-        assertTrue(config.contains("url: 'https://app.ceyo.si'"));
-        assertTrue(bridge.contains("TRUSTED_HOST = \"app.ceyo.si\""));
-        assertFalse(config.contains("lovable.app"));
+        String gradle = new String(Files.readAllBytes(Paths.get("build.gradle")), StandardCharsets.UTF_8);
+        // Store builds keep the production host; only CEYO_ANDROID_TRY test builds use the Lovable test host.
+        assertTrue(config.contains(": 'https://app.ceyo.si'"));
+        assertTrue(gradle.contains(": '\"app.ceyo.si\"'"));
+        assertTrue(bridge.contains("TRUSTED_HOST = si.ceyo.app.BuildConfig.WEB_HOST"));
         assertFalse(bridge.contains("lovable.app"));
     }
 }

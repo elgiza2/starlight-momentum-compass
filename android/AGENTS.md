@@ -11,8 +11,11 @@
 - Android trial artifacts are selected through CEYO_ANDROID_TRY with a distinct package and build-generated label; google-services.json carries a separate Firebase client for each package. Why: test installs must coexist with production and still receive pushes.
 
 - The Android app ships only push and reminders (no notification reader); voice assistant, wake word and call screening are unregistered from the manifest. Do not declare foreground-service or direct battery-exemption permissions for this shell; battery settings open the system list. Why: the registered services do not run foreground work and users retain control of device optimization.
-- Android launch: native SplashScreen holds the ghost until MegsyAndroid.appReady() (30 s cap); AndroidSplash mirrors it until firstScreen detects ready content or displays retry. Why: one continuous loader instead of icon → second loader.
+- Android launch: native SplashScreen shows the robot first frame until MegsyAndroid.appReady() (30 s cap); AndroidSplash mirrors it until firstScreen detects ready content or displays retry. Why: one continuous loader instead of icon → second loader.
 
 - Launcher shortcuts are published at runtime with ShortcutManagerCompat (not res/xml), and "Ask Ceyo" is a PROCESS_TEXT filter opening a prompt path. Why: static shortcut XML hard-codes one package and breaks the trial build.
 - The web AndroidSplash releases the native splash on mount (appReady) and runs the robot look-up / "ceyo" / morph animation until the first screen is ready. Why: the owner wants the animated robot, not the static icon, during load.
 - Test builds are signed and assembled in a /tmp copy of android/ with the uploaded kit; never write keys or build output into the repo. Why: keys stay out of source.
+- Trial builds (CEYO_ANDROID_TRY=1) load and trust the Lovable published host via BuildConfig.WEB_HOST and capacitor.config.ts; store builds stay on app.ceyo.si. Why: the owner tests new web changes before the production domain is updated.
+- Mic, camera, audio-settings and Bluetooth-connect permissions are declared so WebView getUserMedia can trigger the system prompt at the moment of use. Why: undeclared permissions are silently denied.
+- The native launch icon is the robot's first frame (ceyo_splash_robot), not the app icon. Why: the owner wants no app icon at launch.
