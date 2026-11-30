@@ -80,8 +80,9 @@ public class MegsyBridge {
         CeyoAlarmReceiver.cancel(ctx(), CeyoAlarmReceiver.KIND_CALL, id); ctx().getSystemService(NotificationManager.class).cancel(("call" + id).hashCode()); }
     @JavascriptInterface public void callStarted(String json) { if (!trusted()) return; JSONObject o = parse(json);
         Intent i = new Intent(ctx(), CeyoCallService.class).putExtra("id", o.optString("id")).putExtra("botName", o.optString("botName", "Ceyo"));
+        si.ceyo.app.MainActivity.callActive = true;
         try { if (Build.VERSION.SDK_INT >= 26) ctx().startForegroundService(i); else ctx().startService(i); } catch (Exception ignored) { } }
-    @JavascriptInterface public void callEnded(String id) { if (!trusted()) return; ctx().stopService(new Intent(ctx(), CeyoCallService.class)); }
+    @JavascriptInterface public void callEnded(String id) { if (!trusted()) return; si.ceyo.app.MainActivity.callActive = false; ctx().stopService(new Intent(ctx(), CeyoCallService.class)); }
 
     @JavascriptInterface public void setBotIdentity(String json) { if (trusted()) CeyoRobot.sync(ctx(), parse(json)); }
     /** Compact robot + state, expanded robot + current action. Android/OEM owns the status-bar chip. */
@@ -126,7 +127,7 @@ public class MegsyBridge {
             if (!"off".equals(mode)) activity.runOnUiThread(this::requestScreeningRole);
             return;
         }
-        if (!key.equals("car_on") && !key.equals("guard_links") && !key.equals("guard_bills") && !key.equals("wake_on")) return;
+        if (!key.equals("app_lock") && !key.equals("car_on") && !key.equals("guard_links") && !key.equals("guard_bills") && !key.equals("wake_on")) return;
         boolean on = o.optBoolean("on");
         Routines.prefs(ctx()).edit().putBoolean(key, on).commit();
         if (key.equals("wake_on")) {
@@ -167,7 +168,7 @@ public class MegsyBridge {
             s.put("spent_today", p.getString("spent_day", "").equals(new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date())) ? p.getFloat("spent_total", 0f) : 0f);
             if (Build.VERSION.SDK_INT >= 29) { android.app.role.RoleManager rm = activity.getSystemService(android.app.role.RoleManager.class);
                 s.put("screening", rm != null && rm.isRoleHeld(android.app.role.RoleManager.ROLE_CALL_SCREENING)); }
-            for (String k : new String[]{"car_on", "guard_links", "guard_bills", "morning_on", "night_on", "wake_on"}) s.put(k, p.getBoolean(k, k.startsWith("guard")));
+            for (String k : new String[]{"app_lock", "car_on", "guard_links", "guard_bills", "morning_on", "night_on", "wake_on"}) s.put(k, p.getBoolean(k, k.startsWith("guard")));
             s.put("morning_h", p.getInt("morning_h", 7)); s.put("morning_m", p.getInt("morning_m", 0));
             s.put("night_h", p.getInt("night_h", 23)); s.put("night_m", p.getInt("night_m", 0));
             s.put("digest_count", p.getInt("digest_count", 0));
@@ -184,6 +185,9 @@ public class MegsyBridge {
                     }
                 }
                 i = new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS); break;
+            case "contacts":
+                if (activity.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) { activity.runOnUiThread(() -> activity.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 56)); return; }
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx().getPackageName())); break;
             case "listener": i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); break;
             case "overlay": i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx().getPackageName())); break;
             case "battery": i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS); break;

@@ -48,6 +48,7 @@ public class MainActivity extends BridgeActivity {
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         handleLaunch(getIntent());
         publishShortcuts();
+        playExtras();
     }
 
     /** Long-press launcher shortcuts; built at runtime so trial and store packages both work. */
@@ -68,8 +69,58 @@ public class MainActivity extends BridgeActivity {
     /** True while Ceyo is on screen: message pushes are then not shown, like WhatsApp. */
     public static volatile boolean onScreen;
 
-    @Override public void onResume() { super.onResume(); onScreen = true; si.ceyo.app.assistant.Routines.restoreAll(this); }
-    @Override public void onPause() { onScreen = false; super.onPause(); }
+    /** True during a live voice/video call: leaving the app shrinks it to a floating window. */
+    public static volatile boolean callActive;
+    private long pausedAt = 0;
+    private boolean unlocking = false;
+
+    @Override public void onResume() {
+        super.onResume(); onScreen = true; si.ceyo.app.assistant.Routines.restoreAll(this);
+        maybeLock();
+    }
+    @Override public void onPause() { onScreen = false; pausedAt = android.os.SystemClock.elapsedRealtime(); super.onPause(); }
+
+    @Override protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (callActive && android.os.Build.VERSION.SDK_INT >= 26) {
+            try { enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder().setAspectRatio(new android.util.Rational(9, 16)).build()); } catch (Exception ignored) { }
+        }
+    }
+
+    /** Fingerprint / face / screen-lock gate when the owner turned on App lock; re-locks after 30 s away. */
+    private void maybeLock() {
+        if (unlocking || !si.ceyo.app.assistant.Routines.prefs(this).getBoolean("app_lock", false)) return;
+        if (pausedAt != 0 && android.os.SystemClock.elapsedRealtime() - pausedAt < 30000) return;
+        int auth = androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK | androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL;
+        if (androidx.biometric.BiometricManager.from(this).canAuthenticate(auth) != androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS) return;
+        unlocking = true;
+        final android.view.View web = getBridge().getWebView();
+        web.setVisibility(android.view.View.INVISIBLE);
+        new androidx.biometric.BiometricPrompt(this, androidx.core.content.ContextCompat.getMainExecutor(this), new androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+            @Override public void onAuthenticationSucceeded(androidx.biometric.BiometricPrompt.AuthenticationResult r) { unlocking = false; web.setVisibility(android.view.View.VISIBLE); }
+            @Override public void onAuthenticationError(int code, CharSequence msg) { unlocking = false; pausedAt = 0; moveTaskToBack(true); }
+        }).authenticate(new androidx.biometric.BiometricPrompt.PromptInfo.Builder().setTitle("Unlock Ceyo").setAllowedAuthenticators(auth).build());
+    }
+
+    /** Google Play in-app update (flexible) and, after a few opens, the in-app review card. */
+    private void playExtras() {
+        try {
+            com.google.android.play.core.appupdate.AppUpdateManager um = com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(this);
+            um.getAppUpdateInfo().addOnSuccessListener(info -> {
+                if (info.updateAvailability() == com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE
+                    && info.isUpdateTypeAllowed(com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE)) {
+                    try { um.startUpdateFlowForResult(info, this, com.google.android.play.core.appupdate.AppUpdateOptions.newBuilder(com.google.android.play.core.install.model.AppUpdateType.FLEXIBLE).build(), 61); } catch (Exception ignored) { }
+                }
+            });
+            um.registerListener(state -> { if (state.installStatus() == com.google.android.play.core.install.model.InstallStatus.DOWNLOADED) um.completeUpdate(); });
+            android.content.SharedPreferences p = si.ceyo.app.assistant.Routines.prefs(this);
+            int opens = p.getInt("opens", 0) + 1; p.edit().putInt("opens", opens).apply();
+            if (opens == 6 || opens == 40) {
+                com.google.android.play.core.review.ReviewManager rm = com.google.android.play.core.review.ReviewManagerFactory.create(this);
+                rm.requestReviewFlow().addOnSuccessListener(info -> rm.launchReviewFlow(this, info));
+            }
+        } catch (Exception ignored) { }
+    }
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);

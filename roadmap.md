@@ -2,7 +2,7 @@
 
 Done in first test build: version 1.3.0, animated robot splash, no long-press copy, "Ask Ceyo" text action, icon shortcuts.
 
-- Home-screen widgets (tasks, voice memo, OCR, crypto) — owner says none exist yet; build now
+- Done: Tools + Market widgets, robot splash, contacts/location permissions, app lock, PiP calls, in-app update/review, predictive back
 - Splash: 2s minimum, home-page robot (owner request)
 
 Next (approved, waiting on owner feedback on "ceyo test"):

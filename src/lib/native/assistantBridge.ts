@@ -80,7 +80,7 @@ export function takePhoneVoiceReply(): boolean {
 export function phoneRoutine(kind: "morning" | "night", hour: number, minute: number, on: boolean): void {
   const a = api(); if (a?.setRoutine) safe(() => a.setRoutine?.(JSON.stringify({ kind, hour, minute, on })));
 }
-export function phoneOption(key: "car_on" | "guard_links" | "guard_bills" | "wake_on", on: boolean): boolean {
+export function phoneOption(key: "app_lock" | "car_on" | "guard_links" | "guard_bills" | "wake_on", on: boolean): boolean {
   const a = api(); if (!a?.setOption) return false;
   try { a.setOption(JSON.stringify({ key, on })); return true; } catch { return false; }
 }
@@ -88,10 +88,10 @@ export type ScreenMode = "off" | "notify" | "silence";
 export function phoneScreenMode(value: ScreenMode): void {
   const a = api(); if (a?.setOption) safe(() => a.setOption?.(JSON.stringify({ key: "screen_mode", value })));
 }
-export function phoneOpenSettings(which: "assistant" | "listener" | "notifications" | "alarms" | "overlay" | "battery" | "test_voice"): void {
+export function phoneOpenSettings(which: "assistant" | "contacts" | "listener" | "notifications" | "alarms" | "overlay" | "battery" | "test_voice"): void {
   const a = api(); if (a?.openSettings) safe(() => a.openSettings?.(which));
 }
-export type PhoneAssistantStatus = Partial<Record<"notifications" | "listener" | "assistant" | "car_on" | "guard_links" | "guard_bills" | "morning_on" | "night_on" | "wake_on" | "screening" | "bundled_voice" | "overlay" | "battery" | "recognizer", boolean>> & { wake_status?: string; screen_mode?: ScreenMode; recognizer_name?: string; recognizers?: string } & Partial<Record<"morning_h" | "morning_m" | "night_h" | "night_m" | "digest_count" | "spent_today", number>>;
+export type PhoneAssistantStatus = Partial<Record<"app_lock" | "notifications" | "listener" | "assistant" | "car_on" | "guard_links" | "guard_bills" | "morning_on" | "night_on" | "wake_on" | "screening" | "bundled_voice" | "overlay" | "battery" | "recognizer", boolean>> & { wake_status?: string; screen_mode?: ScreenMode; recognizer_name?: string; recognizers?: string } & Partial<Record<"morning_h" | "morning_m" | "night_h" | "night_m" | "digest_count" | "spent_today", number>>;
 export function phoneStatus(): PhoneAssistantStatus | null {
   const a = api(); if (!a?.status) return null;
   try {

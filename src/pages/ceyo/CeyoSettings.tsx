@@ -107,7 +107,7 @@ const Toggle = ({ on }: { on: boolean }) => <span className="ceyo-switch" data-o
 function PhoneSettings({ nav }: { nav: Nav }) {
   const [st, setSt] = useState<PhoneAssistantStatus | null>(null);
   const refresh = () => setSt(phoneStatus());
-  const toggle = (key: "wake_on" | "car_on" | "guard_links" | "guard_bills") => {
+  const toggle = (key: "app_lock" | "wake_on" | "car_on" | "guard_links" | "guard_bills") => {
     if (!st) return;
     const on = !st[key];
     if (!phoneOption(key, on)) { toast.error("Could not reach the phone controls. Reopen Ceyo Try and try again."); return; }
@@ -135,6 +135,9 @@ function PhoneSettings({ nav }: { nav: Nav }) {
   const nextMode = modes[(modes.indexOf(st.screen_mode || "notify") + 1) % modes.length];
   return (
     <Shell title="Phone settings" back={() => backToPrevious(() => nav("/settings"))}>
+    <Group title="Privacy">
+      <Row label="App lock" sub="Fingerprint, face or screen lock when you return to Ceyo" checked={!!st.app_lock} right={<Toggle on={!!st.app_lock} />} onClick={() => toggle("app_lock")} />
+    </Group>
     <Group title="Voice check">
       <Row label="Test voice now" sub={st.recognizer === false ? "No speech service found — install or update the Google app" : "Opens the top island and listens; any problem is shown there"} onClick={() => phoneOpenSettings("test_voice")} />
       <Row label="Speech engine" sub={st.recognizers ? `Found: ${st.recognizers}` : "None found — install Speech Services by Google from Play Store"} value={st.recognizer_name || "Missing"} right={<span />} />

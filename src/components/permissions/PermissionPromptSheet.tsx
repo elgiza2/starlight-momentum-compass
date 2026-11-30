@@ -134,7 +134,7 @@ export async function requestDevicePermission(kind: PermissionPromptKind, ar: bo
     }
   }
   if (isNativeApp()) {
-    phoneOpenSettings("assistant");
+    phoneOpenSettings("contacts");
     return true;
   }
   toast(ar ? "صلاحية جهات الاتصال متاحة على تطبيق أندرويد" : "Contacts access is available on the Android app");
