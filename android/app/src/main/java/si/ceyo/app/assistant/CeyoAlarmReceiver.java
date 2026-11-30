@@ -76,9 +76,9 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
         CeyoChannels.ensure(c);
         String name = botName == null || botName.isEmpty() ? "Ceyo" : botName;
         Intent ring = new Intent(c, CeyoRingActivity.class).putExtra("kind", KIND_CALL).putExtra("id", id).putExtra("title", name).putExtra("path", path)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent full = PendingIntent.getActivity(c, ("call" + id).hashCode(), ring, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent answer = CeyoIntents.open(c, path, ("ans" + id).hashCode());
+        PendingIntent answer = PendingIntent.getActivity(c, ("ans" + id).hashCode(), new Intent(ring).putExtra("answer", true), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent dec = new Intent(c, CeyoCallActionReceiver.class).setAction("si.ceyo.app.DECLINE").putExtra("id", id);
         PendingIntent decline = PendingIntent.getBroadcast(c, ("dec" + id).hashCode(), dec, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Person caller = new Person.Builder().setName(name).setImportant(true).build();
@@ -88,6 +88,12 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
             .setCategory(NotificationCompat.CATEGORY_CALL).setPriority(NotificationCompat.PRIORITY_MAX)
             .setContentIntent(full).setFullScreenIntent(full, true).setOngoing(true).setTimeoutAfter(45000);
         post(c, ("call" + id).hashCode(), b);
+        // Android blocks arbitrary background starts. An unlocked overlay grant or visible app is an allowed exception;
+        // otherwise the system-owned full-screen intent handles lock-screen calls (heads-up may remain when unlocked).
+        boolean fullAllowed = Build.VERSION.SDK_INT < 34 || c.getSystemService(NotificationManager.class).canUseFullScreenIntent();
+        if (FullScreenCallPolicy.canLaunch(Build.VERSION.SDK_INT, fullAllowed, si.ceyo.app.MainActivity.onScreen, CeyoIslandService.canShow(c))) {
+            try { c.startActivity(ring); } catch (Exception ignored) { }
+        }
     }
 
     static void notify(Context c, int nid, String channel, String title, String text, String path) {

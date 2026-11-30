@@ -5,6 +5,12 @@ import type { AgentInfo } from "@/lib/agentsky/client";
 const agent = { id: "bot", name: "Sam" } as AgentInfo;
 afterEach(() => { calls.end(); calls.clearIncoming(); });
 describe("one-off bot calls", () => {
+  it.each(["صحيني بعد ساعه", "صحّيني الساعة ٧", "قوّمني بعد ساعة", "نبهني بمكالمة", "wake me up in an hour", "wake me at 7"])("authorizes wake-up request %s", (text) => {
+    expect(requestsCall(text)).toBe(true);
+  });
+  it.each(["don't wake me up", "متصحينيش", "ماتقومنيش", "الغى تنبيه الاستيقاظ", "بلاش صحيني", "remind me to drink water"])("does not authorize cancelled or ordinary reminder %s", (text) => {
+    expect(requestsCall(text)).toBe(false);
+  });
   it("does not turn ordinary later messages into new calls", () => {
     expect(requestsCall("رن عليا مرة واحدة")).toBe(true);
     expect(requestsCall("شكرا خلاص رديت، قولي أخبارك")).toBe(false);

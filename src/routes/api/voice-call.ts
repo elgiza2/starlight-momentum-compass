@@ -24,7 +24,20 @@ async function handle(request: Request) {
   const { getProviderKey } = await import("@/lib/keys/providerKey");
 
   if (body?.action === "agent") {
-    const b = body as { agentName?: string; agentPrompt?: string; reason?: string; voiceId?: string; language?: string };
+    const parsedAgent = z.object({ action: z.literal("agent"), native: z.boolean().default(false), agentName: z.string().max(120).optional(), agentPrompt: z.string().max(6000).optional(), reason: z.string().max(2000).optional(), voiceId: z.string().max(120).optional(), language: z.string().max(20).optional() }).safeParse(body);
+    if (!parsedAgent.success) return Response.json({ error: "Invalid voice request" }, { status: 400, headers: noStore });
+    const b = parsedAgent.data;
+    if (b.native) {
+      const { data: profile } = await auth.db.from("profiles").select("primary_bot_id").eq("id", auth.userId).maybeSingle();
+      if (!profile?.primary_bot_id) return Response.json({ error: "Set up your primary bot in Ceyo first" }, { status: 409, headers: noStore });
+      const { data: bot } = await auth.db.from("bots").select("name,instructions,look").eq("id", profile.primary_bot_id).eq("owner_id", auth.userId).maybeSingle();
+      if (!bot) return Response.json({ error: "Primary bot unavailable" }, { status: 404, headers: noStore });
+      const { nativeVoiceIdentity } = await import("@/lib/audio/nativeVoiceIdentity");
+      const identity = nativeVoiceIdentity(bot.look);
+      if (!identity.voiceId) return Response.json({ error: "Open a voice call in Ceyo once to set up your bot's voice" }, { status: 409, headers: noStore });
+      b.agentName = bot.name; b.agentPrompt = bot.instructions || ""; b.voiceId = identity.voiceId;
+      b.language = identity.language;
+    }
     const [dgKey, ctKey] = await Promise.all([getProviderKey("deepgram"), getProviderKey("cartesia")]);
     if (!dgKey) return Response.json({ error: "Deepgram is not connected" }, { status: 503, headers: noStore });
     if (!ctKey) return Response.json({ error: "Cartesia is not connected" }, { status: 503, headers: noStore });

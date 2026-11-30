@@ -35,6 +35,7 @@ public class CeyoRingActivity extends Activity {
         kind = getIntent().getStringExtra("kind");
         id = String.valueOf(getIntent().getStringExtra("id"));
         path = CeyoIntents.safePath(getIntent().getStringExtra("path"));
+        if (getIntent().getBooleanExtra("answer", false)) { startActivity(CeyoIntents.openIntent(this, path)); finishRing(); return; }
         String title = getIntent().getStringExtra("title");
         boolean call = CeyoAlarmReceiver.KIND_CALL.equals(kind);
         boolean morning = CeyoAlarmReceiver.KIND_MORNING.equals(kind);
@@ -46,7 +47,7 @@ public class CeyoRingActivity extends Activity {
         root.setBackgroundColor(Color.BLACK);
         root.setPadding(64, 64, 64, 64);
         ImageView robot = new ImageView(this);
-        robot.setImageResource(R.mipmap.ic_launcher_round);
+        robot.setImageBitmap(CeyoRobot.bitmap(this, "talking", 320));
         root.addView(robot, new LinearLayout.LayoutParams(320, 320));
         TextView head = text(call ? (title == null ? "Ceyo" : title) : morning ? "Good morning ☀️" : night ? "Before you sleep 🌙" : "Ceyo alarm", 30);
         root.addView(head);
@@ -97,4 +98,8 @@ public class CeyoRingActivity extends Activity {
         finish();
     }
     @Override protected void onDestroy() { stopTone(); handler.removeCallbacksAndMessages(null); super.onDestroy(); }
+    @Override protected void onNewIntent(android.content.Intent in) {
+        super.onNewIntent(in); setIntent(in);
+        if (in.getBooleanExtra("answer", false)) { startActivity(CeyoIntents.openIntent(this, CeyoIntents.safePath(in.getStringExtra("path")))); finishRing(); }
+    }
 }

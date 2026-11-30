@@ -33,6 +33,10 @@ const syncReferral = (session: Session | null) => {
 };
 
 const publish = (event: AuthChangeEvent | "INITIAL", session: Session | null) => {
+  if (typeof window !== "undefined") {
+    const native = window.MegsyAndroid as unknown as { syncVoiceSession?: (json: string) => void } | undefined;
+    try { native?.syncVoiceSession?.(JSON.stringify({ token: session?.access_token ?? "", expires: session?.expires_at ?? 0 })); } catch { /* native session must not block sign-in */ }
+  }
   syncReferral(session);
   syncPageStateOwner(state.userId, session?.user?.id ?? null);
   state = { authenticated: !!session, resolved: true, userId: session?.user?.id ?? null };

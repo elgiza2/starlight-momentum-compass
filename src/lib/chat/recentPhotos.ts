@@ -1,7 +1,7 @@
 /** @doc Recent images shown in the chat + sheet. Thumbs stay on this device (IndexedDB); a native gallery plugin is used when the app ships one. */
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-export type RecentPhoto = { id: string; dataUrl: string; name: string; at: number };
+export type RecentPhoto = { id: string; dataUrl: string; name: string; at: number; uri?: string };
 
 export const MAX_RECENT_PHOTOS = 12;
 const DB_NAME = "ceyo-recent-photos";
@@ -116,13 +116,15 @@ export async function forgetRecentPhoto(id: string): Promise<void> {
 
 /** Turn a cached thumb back into a file the composer can attach. */
 export async function recentPhotoToFile(photo: RecentPhoto): Promise<File> {
-  const blob = await (await fetch(photo.dataUrl)).blob();
+  const dataUrl = photo.uri ? (await nativePhotos.readPhoto({ uri: photo.uri })).dataUrl : photo.dataUrl;
+  const blob = await (await fetch(dataUrl)).blob();
   const name = photo.name.replace(/\.[a-z0-9]+$/i, "") || "photo";
-  return new File([blob], `${name}.jpg`, { type: blob.type || "image/jpeg" });
+  return new File([blob], photo.uri ? photo.name : `${name}.jpg`, { type: blob.type || "image/jpeg" });
 }
 
 type NativePhotosPlugin = {
-  recentPhotos(options: { limit: number }): Promise<{ photos: { id: string; dataUrl: string; name?: string }[] }>;
+  recentPhotos(options: { limit: number }): Promise<{ photos: { id: string; dataUrl: string; name?: string; uri?: string }[] }>;
+  readPhoto(options: { uri: string }): Promise<{ dataUrl: string }>;
 };
 
 const nativePhotos = registerPlugin<NativePhotosPlugin>("CeyoPhotos");
@@ -138,6 +140,7 @@ export async function nativeRecentPhotos(): Promise<RecentPhoto[]> {
       dataUrl: p.dataUrl,
       name: p.name || "photo",
       at: at - i,
+      ...(p.uri ? { uri: p.uri } : {}),
     }));
   } catch {
     return [];

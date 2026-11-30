@@ -29,6 +29,7 @@ public class MainActivity extends BridgeActivity {
         splash.setOnExitAnimationListener(view -> view.getView().animate().alpha(0f).setDuration(220)
             .withEndAction(view::remove).start());
         registerPlugin(CeyoPlayBillingPlugin.class);
+        registerPlugin(CeyoPhotosPlugin.class);
         super.onCreate(savedInstanceState);
         CeyoChannels.ensure(this);
         WebView web = getBridge().getWebView();
@@ -59,9 +60,13 @@ public class MainActivity extends BridgeActivity {
                 {"voice_note", getString(R.string.sc_voice_note), "/?ceyoSend=0&ceyoPrompt=" + Uri.encode("Quick note: ")} };
             for (String[] it : items) {
                 Intent i = new Intent(this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra(CeyoIntents.EXTRA_PATH, it[2]);
+                if ("voice_note".equals(it[0])) i = new Intent(this, si.ceyo.app.assistant.CeyoMemoActivity.class).setAction(Intent.ACTION_VIEW);
                 list.add(new androidx.core.content.pm.ShortcutInfoCompat.Builder(this, it[0]).setShortLabel(it[1])
                     .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.mipmap.ic_launcher)).setIntent(i).build());
             }
+            list.add(new androidx.core.content.pm.ShortcutInfoCompat.Builder(this, "voice_assistant").setShortLabel("Talk to Ceyo")
+                .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.drawable.ic_widget_mic))
+                .setIntent(new Intent(this, si.ceyo.app.assistant.CeyoVoiceLaunchActivity.class).setAction(Intent.ACTION_ASSIST)).build());
             androidx.core.content.pm.ShortcutManagerCompat.setDynamicShortcuts(this, list);
         } catch (Exception ignored) { }
     }

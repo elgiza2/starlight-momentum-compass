@@ -88,10 +88,10 @@ export type ScreenMode = "off" | "notify" | "silence";
 export function phoneScreenMode(value: ScreenMode): void {
   const a = api(); if (a?.setOption) safe(() => a.setOption?.(JSON.stringify({ key: "screen_mode", value })));
 }
-export function phoneOpenSettings(which: "assistant" | "contacts" | "listener" | "notifications" | "alarms" | "overlay" | "battery" | "test_voice"): void {
+export function phoneOpenSettings(which: "assistant" | "contacts" | "location" | "listener" | "notifications" | "alarms" | "overlay" | "full_screen_calls" | "battery" | "test_voice"): void {
   const a = api(); if (a?.openSettings) safe(() => a.openSettings?.(which));
 }
-export type PhoneAssistantStatus = Partial<Record<"app_lock" | "notifications" | "listener" | "assistant" | "car_on" | "guard_links" | "guard_bills" | "morning_on" | "night_on" | "wake_on" | "screening" | "bundled_voice" | "overlay" | "battery" | "recognizer", boolean>> & { wake_status?: string; screen_mode?: ScreenMode; recognizer_name?: string; recognizers?: string } & Partial<Record<"morning_h" | "morning_m" | "night_h" | "night_m" | "digest_count" | "spent_today", number>>;
+export type PhoneAssistantStatus = Partial<Record<"app_lock" | "notifications" | "contacts" | "location" | "microphone" | "full_screen_calls" | "listener" | "assistant" | "car_on" | "guard_links" | "guard_bills" | "morning_on" | "night_on" | "wake_on" | "screening" | "bundled_voice" | "overlay" | "battery" | "recognizer", boolean>> & { wake_status?: string; screen_mode?: ScreenMode; recognizer_name?: string; recognizers?: string } & Partial<Record<"morning_h" | "morning_m" | "night_h" | "night_m" | "digest_count" | "spent_today", number>>;
 export function phoneStatus(): PhoneAssistantStatus | null {
   const a = api(); if (!a?.status) return null;
   try {

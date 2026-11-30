@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Camera, Image as ImageIcon, Paperclip, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { loadRecentPhotos, recentPhotoToFile, rememberPhotos, type RecentPhoto } from "@/lib/chat/recentPhotos";
+import { recentPhotosForSheet, recentPhotoToFile, rememberPhotos, type RecentPhoto } from "@/lib/chat/recentPhotos";
 import "@/styles/composer-sheet.css";
 
 /** The composer's + control: bottom sheet below 768px / native app, anchored popover menu on wider browsers. */
@@ -60,7 +60,12 @@ export function AttachMenu({ ar, disabled, onFiles, label, accept }: {
     const timer = window.setTimeout(() => document.addEventListener("pointerdown", close, true), 0);
     return () => { window.clearTimeout(timer); document.removeEventListener("pointerdown", close, true); };
   }, [open]);
-  useEffect(() => { if (open) void loadRecentPhotos().then(setPhotos); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void recentPhotosForSheet().then((rows) => { if (active) setPhotos(rows); }).catch(() => { if (active) setPhotos([]); });
+    return () => { active = false; };
+  }, [open]);
 
   const attachPhoto = async (photo: RecentPhoto) => {
     try { onFiles([await recentPhotoToFile(photo)]); setOpen(false); }
@@ -89,7 +94,7 @@ export function AttachMenu({ ar, disabled, onFiles, label, accept }: {
             <div className="cx-sheet-strip">
               <button type="button" className="cx-strip-tile" aria-label={ar ? "الكاميرا" : "Camera"} onClick={() => pick(camIn)}><Camera size={22} /><small>{ar ? "الكاميرا" : "Camera"}</small></button>
               {photos.map((p) => <button type="button" key={p.id} className="cx-strip-photo" aria-label={p.name} onClick={() => void attachPhoto(p)}><img src={p.dataUrl} alt="" /></button>)}
-              <button type="button" className="cx-strip-tile" aria-label={ar ? "المعرض" : "Gallery"} onClick={() => pick(mediaIn)}><ImageIcon size={22} /><small>{ar ? "المعرض" : "Gallery"}</small></button>
+              {!Capacitor.isNativePlatform() && <button type="button" className="cx-strip-tile" aria-label={ar ? "المعرض" : "Gallery"} onClick={() => pick(mediaIn)}><ImageIcon size={22} /><small>{ar ? "المعرض" : "Gallery"}</small></button>}
             </div>
             <hr />
             <button type="button" className="cx-sheet-row" data-tone="file" onClick={() => pick(fileIn)}><i><Paperclip size={20} /></i><span><b>{ar ? "إضافة ملف" : "Add file"}</b><small>{ar ? "اقرأ أو لخّص مستند" : "Look up or summarize a document"}</small></span></button>

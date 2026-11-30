@@ -63,6 +63,11 @@ public class MegsyBridge {
     @JavascriptInterface public void appReady() { if (trusted()) si.ceyo.app.MainActivity.markWebReady(); }
     @JavascriptInterface public boolean hasVoiceKey() { return trusted() && !CeyoLiveCall.key(ctx()).isEmpty(); }
     @JavascriptInterface public void setVoiceKey(String key) { if (trusted()) CeyoLiveCall.saveKey(ctx(), key); }
+    @JavascriptInterface public void syncVoiceSession(String json) {
+        if (!trusted()) return; JSONObject o = parse(json);
+        CeyoVoiceSession.save(ctx(), o.optString("token"), o.optLong("expires"));
+        if (o.optString("token").isEmpty()) ctx().stopService(new Intent(ctx(), CeyoCallService.class));
+    }
 
     public static void dispatchPushToken(String token) {
         WebView w = current.get();
@@ -79,6 +84,8 @@ public class MegsyBridge {
     @JavascriptInterface public void cancelCall(String id) { if (!trusted()) return;
         CeyoAlarmReceiver.cancel(ctx(), CeyoAlarmReceiver.KIND_CALL, id); ctx().getSystemService(NotificationManager.class).cancel(("call" + id).hashCode()); }
     @JavascriptInterface public void callStarted(String json) { if (!trusted()) return; JSONObject o = parse(json);
+        ctx().getSystemService(NotificationManager.class).cancel(800);
+        ctx().getSystemService(NotificationManager.class).cancel(("call" + o.optString("id")).hashCode());
         Intent i = new Intent(ctx(), CeyoCallService.class).putExtra("id", o.optString("id")).putExtra("botName", o.optString("botName", "Ceyo"));
         si.ceyo.app.MainActivity.callActive = true;
         try { if (Build.VERSION.SDK_INT >= 26) ctx().startForegroundService(i); else ctx().startService(i); } catch (Exception ignored) { } }
@@ -88,6 +95,7 @@ public class MegsyBridge {
     /** Compact robot + state, expanded robot + current action. Android/OEM owns the status-bar chip. */
     @JavascriptInterface public void liveUpdate(String json) {
         if (!trusted()) return; JSONObject o = parse(json); CeyoChannels.ensure(ctx());
+        if (si.ceyo.app.MainActivity.callActive || CeyoCallService.nativeActive) { ctx().getSystemService(NotificationManager.class).cancel(800); return; }
         String state = o.optString("state", "thinking"), title = o.optString("title", "Thinking…"), text = o.optString("text", "");
         android.widget.RemoteViews compact = new android.widget.RemoteViews(ctx().getPackageName(), R.layout.ceyo_live_compact);
         android.widget.RemoteViews expanded = new android.widget.RemoteViews(ctx().getPackageName(), R.layout.ceyo_live_expanded);
@@ -153,6 +161,10 @@ public class MegsyBridge {
             JSONObject s = new JSONObject();
             android.content.SharedPreferences p = Routines.prefs(ctx());
             s.put("notifications", NotificationManagerCompat.from(ctx()).areNotificationsEnabled());
+            s.put("contacts", activity.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+            s.put("location", activity.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+            s.put("microphone", activity.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED);
+            s.put("full_screen_calls", Build.VERSION.SDK_INT < 34 || ctx().getSystemService(NotificationManager.class).canUseFullScreenIntent());
             s.put("listener", NotificationManagerCompat.getEnabledListenerPackages(ctx()).contains(ctx().getPackageName()));
             String assistant = Settings.Secure.getString(ctx().getContentResolver(), "voice_interaction_service");
             s.put("assistant", assistant != null && assistant.startsWith(ctx().getPackageName()));
@@ -188,10 +200,14 @@ public class MegsyBridge {
             case "contacts":
                 if (activity.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED) { activity.runOnUiThread(() -> activity.requestPermissions(new String[]{android.Manifest.permission.READ_CONTACTS}, 56)); return; }
                 i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx().getPackageName())); break;
+            case "location":
+                if (activity.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) { activity.runOnUiThread(() -> activity.requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION}, 57)); return; }
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx().getPackageName())); break;
             case "listener": i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); break;
             case "overlay": i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx().getPackageName())); break;
             case "battery": i = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS); break;
-            case "test_voice": activity.runOnUiThread(() -> { if (!CeyoIslandService.show(activity, null)) activity.startActivity(new Intent(activity, CeyoAssistantActivity.class).putExtra("no_island", true)); }); return;
+            case "test_voice": activity.runOnUiThread(() -> activity.startActivity(new Intent(activity, CeyoVoiceLaunchActivity.class))); return;
+            case "full_screen_calls": i = Build.VERSION.SDK_INT >= 34 ? new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + ctx().getPackageName())) : new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx().getPackageName()); break;
             case "notifications":
                 if (Build.VERSION.SDK_INT >= 33 && activity.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) { activity.runOnUiThread(() -> activity.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 51)); return; }
                 i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx().getPackageName()); break;

@@ -1,6 +1,6 @@
-export type DevicePermissionKind = "notifications" | "contacts" | "location" | "microphone" | "alarms";
+export type DevicePermissionKind = "notifications" | "contacts" | "location" | "microphone" | "alarms" | "overlay" | "full_screen_calls";
 
-/** The registered Android shell ships push and reminders, not the retired assistant services. */
+/** Only permissions used by registered native capabilities are advertised. */
 export function devicePermissionKinds(native: boolean): readonly DevicePermissionKind[] {
-  return native ? ["notifications", "alarms"] : ["notifications", "contacts", "location", "microphone"];
+  return native ? ["notifications", "contacts", "location", "microphone", "alarms", "overlay", "full_screen_calls"] : ["notifications", "contacts", "location", "microphone"];
 }

@@ -10,18 +10,20 @@
 
 - Android trial artifacts are selected through CEYO_ANDROID_TRY with a distinct package and build-generated label; google-services.json carries a separate Firebase client for each package. Why: test installs must coexist with production and still receive pushes.
 
-- The Android app ships only push and reminders (no notification reader); voice assistant, wake word and call screening are unregistered from the manifest. Do not declare foreground-service or direct battery-exemption permissions for this shell; battery settings open the system list. Why: the registered services do not run foreground work and users retain control of device optimization.
-- Android launch: native SplashScreen shows the robot first frame until MegsyAndroid.appReady() (30 s cap); AndroidSplash mirrors it until firstScreen detects ready content or displays retry. Why: one continuous loader instead of icon → second loader.
+- Standalone assistant activation uses CeyoVoiceLaunchActivity and the microphone foreground CeyoCallService; wake word, notification reader and call screening remain unregistered, with no direct battery exemption. Why: only user-initiated live calls need background microphone work.
+- Android launch uses a transparent native splash icon on black, then AndroidSplash renders the home AgentOrb until firstScreen is ready (30 s retry cap). Why: no intermediate native robot or launcher icon.
 
 - Launcher shortcuts are published at runtime with ShortcutManagerCompat (not res/xml), and "Ask Ceyo" is a PROCESS_TEXT filter opening a prompt path. Why: static shortcut XML hard-codes one package and breaks the trial build.
-- The web AndroidSplash shows one steady home robot with "ceyo" for at least 3 s (longer until ready), no morphing; values-v31 pins the system splash to the robot on black. Why: owner asked for one robot and no launcher icon.
+- The web AndroidSplash shows one steady home robot with "ceyo" for at least 3 s (longer until ready), no morphing; values-v31 uses a transparent icon on black. Why: the robot must appear only once.
 - Test builds are signed and assembled in /root/abuild (setup.sh/build.sh, survives /tmp wipes) of android/ with the uploaded kit; never write keys or build output into the repo. Why: keys stay out of source.
 - Trial builds (CEYO_ANDROID_TRY=1) load and trust the Lovable published host via BuildConfig.WEB_HOST and capacitor.config.ts; store builds stay on app.ceyo.si. Why: the owner tests new web changes before the production domain is updated.
 - Mic, camera, audio-settings and Bluetooth-connect permissions are declared so WebView getUserMedia can trigger the system prompt at the moment of use. Why: undeclared permissions are silently denied.
-- The native launch icon is the robot's first frame (ceyo_splash_robot), not the app icon. Why: the owner wants no app icon at launch.
-- Widget and assistant taps open in-app paths (`?ceyoCall=1` for voice, `ceyoPrompt` for tools) instead of the unregistered CeyoAssistantActivity. Why: launching an unregistered activity crashes.
+- The native launch drawable is transparent, never ceyo_splash_robot or the launcher icon. Why: the web splash owns the single visible robot.
+- Assistant taps enter the standalone voice activity, voice-memo/task widget taps open their native utilities; scan/link taps retain chat handoffs. Why: calls, recordings and task entry must not require MainActivity.
 - Runtime permissions the web asks for (contacts, location, mic, camera) must be declared in the manifest and requested natively through MegsyBridge.openSettings or the WebView prompt. Why: undeclared permissions fail silently on "Enable".
 - App lock (prefs app_lock) gates MainActivity with BiometricPrompt (biometric or device credential) after 30 s away; PiP is entered on leave only while a call is active. Why: privacy without trapping users and no PiP outside calls.
 - Native notification, alarm and call copy is English; message notifications use channel ceyo_messages_v2 with res/raw/ceyo_chime (channel sounds are immutable, so a new sound needs a new channel id). Why: English-first app and a recognisable Ceyo sound.
 - Live calls: CeyoCallService shows a draggable glass bubble over other apps when overlay access exists; hang-up from bubble/notification dispatches action "hangup" to the web call screen. Incoming calls use a full-screen intent. Why: calls must survive leaving the app and ring over the lock screen.
 - Home widgets use glass drawables and vector icons only, never emoji; the Today checklist is stored on the phone (prefs w_tasks). Why: emoji render inconsistently across phones.
+- Standalone voice uses a Keystore-encrypted expiring user bearer, the authenticated voice endpoint and its owner-bound primary bot's saved voice; no master provider key enters native storage. Why: native audio shares identity without weakening account isolation.
+- CeyoPhotos reads bounded permitted MediaStore thumbnails and rereads original content URIs on attachment. Why: automatic photo previews must respect selected-photo access without sending thumbnails as originals.

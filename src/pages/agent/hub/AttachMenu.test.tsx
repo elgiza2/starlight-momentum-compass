@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { AttachMenu } from "./AttachMenu";
 
 vi.mock("@/lib/chat/recentPhotos", () => ({
-  loadRecentPhotos: vi.fn(async () => []),
+  recentPhotosForSheet: vi.fn(async () => []),
   rememberPhotos: vi.fn(async () => []),
   recentPhotoToFile: vi.fn(),
 }));

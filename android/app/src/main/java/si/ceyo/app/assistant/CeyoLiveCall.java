@@ -28,7 +28,7 @@ import okhttp3.WebSocketListener;
 import okio.ByteString;
 import org.json.JSONObject;
 
-/** One live Vapi conversation straight from the phone: microphone -> Vapi -> speaker, raw 16 kHz audio.
+/** One live Deepgram conversation straight from the phone: 16 kHz microphone -> 24 kHz speaker.
  *  Works without the app screen, so the power-button / wake-word assistant can talk over any app. */
 public class CeyoLiveCall {
     public interface Listener { void onState(String state, String line); void onEnded(String reason); }
@@ -40,13 +40,14 @@ public class CeyoLiveCall {
     private volatile WebSocket socket;
     private volatile AudioRecord rec;
     private volatile AudioTrack track;
-    private final LinkedBlockingQueue<byte[]> playback = new LinkedBlockingQueue<>();
+    private final LinkedBlockingQueue<byte[]> playback = new LinkedBlockingQueue<>(256);
     private int savedMode = AudioManager.MODE_NORMAL;
     private OkHttpClient http;
 
-    public static String key(Context c) { return Routines.prefs(c).getString("voice_key", ""); }
+    public static String key(Context c) { return CeyoVoiceSession.token(c); }
     public static void saveKey(Context c, String k) {
-        Routines.prefs(c).edit().putString("voice_key", k == null ? "" : k.replaceAll("[^A-Za-z0-9_-]", "")).commit();
+        // Legacy provider-key bridge is intentionally disabled. Only syncVoiceSession can provision audio.
+        if (k == null || k.isEmpty()) CeyoVoiceSession.clear(c);
     }
 
     public CeyoLiveCall(Context c, Listener l) { ctx = c.getApplicationContext(); out = l; }
@@ -59,20 +60,23 @@ public class CeyoLiveCall {
     private void connect() {
         try {
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { finish("mic"); return; }
-            HttpURLConnection c = (HttpURLConnection) new URL("https://" + MegsyBridge.TRUSTED_HOST + "/api/public/voice-call").openConnection();
+            String bearer = CeyoVoiceSession.token(ctx); if (bearer.isEmpty()) { finish("sign-in"); return; }
+            HttpURLConnection c = (HttpURLConnection) new URL("https://" + MegsyBridge.TRUSTED_HOST + "/api/voice-call").openConnection();
             c.setRequestMethod("POST"); c.setConnectTimeout(10000); c.setReadTimeout(20000); c.setDoOutput(true);
-            c.setRequestProperty("Authorization", "Bearer " + key(ctx));
+            c.setRequestProperty("Authorization", "Bearer " + bearer);
             c.setRequestProperty("Content-Type", "application/json");
-            try (OutputStream o = c.getOutputStream()) { o.write("{}".getBytes()); }
+            JSONObject request = new JSONObject().put("action", "agent").put("native", true);
+            try (OutputStream o = c.getOutputStream()) { o.write(request.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
             int code = c.getResponseCode();
             String body = read(code < 400 ? c.getInputStream() : c.getErrorStream());
             if (code == 401) { saveKey(ctx, ""); finish("sign-in"); return; }
             if (code != 200) { finish("server"); return; }
-            String url = new JSONObject(body).optString("url");
+            JSONObject response = new JSONObject(body); String token = response.optString("token"); JSONObject settings = response.optJSONObject("settings");
+            if (token.isEmpty() || settings == null) { finish("server"); return; }
             if (!live) return;
             http = new OkHttpClient.Builder().readTimeout(0, TimeUnit.MILLISECONDS).pingInterval(15, TimeUnit.SECONDS).build();
-            socket = http.newWebSocket(new Request.Builder().url(url).build(), new WebSocketListener() {
-                @Override public void onOpen(WebSocket ws, Response r) { startAudio(); }
+            socket = http.newWebSocket(new Request.Builder().url("wss://agent.deepgram.com/v1/agent/converse").header("Authorization", "Bearer " + token).build(), new WebSocketListener() {
+                @Override public void onOpen(WebSocket ws, Response r) { ws.send(settings.toString()); }
                 @Override public void onMessage(WebSocket ws, ByteString bytes) { if (live) playback.offer(bytes.toByteArray()); }
                 @Override public void onMessage(WebSocket ws, String text) { control(text); }
                 @Override public void onClosed(WebSocket ws, int code, String reason) { finish("ended"); }
@@ -85,6 +89,12 @@ public class CeyoLiveCall {
         try {
             JSONObject m = new JSONObject(text);
             String type = m.optString("type");
+            if ("SettingsApplied".equals(type)) { if (rec == null && live) startAudio(); return; }
+            if ("UserStartedSpeaking".equals(type)) { clearPlayback(); return; }
+            if ("AgentStartedSpeaking".equals(type)) { assistantTalking = true; out.onState("speaking", null); return; }
+            if ("AgentAudioDone".equals(type)) { assistantTalking = false; out.onState("listening", null); return; }
+            if ("ConversationText".equals(type)) { out.onState("user".equals(m.optString("role")) ? "thinking" : "speaking", m.optString("content")); return; }
+            if ("Error".equals(type)) { finish("server"); return; }
             if ("speech-update".equals(type) && "assistant".equals(m.optString("role"))) {
                 assistantTalking = "started".equals(m.optString("status"));
                 out.onState(assistantTalking ? "speaking" : "listening", null);
@@ -117,10 +127,10 @@ public class CeyoLiveCall {
         if (r.getState() != AudioRecord.STATE_INITIALIZED) { r.release(); finish("mic"); return; }
         if (AcousticEchoCanceler.isAvailable()) try { AcousticEchoCanceler.create(r.getAudioSessionId()).setEnabled(true); } catch (Exception ignored) { }
         if (NoiseSuppressor.isAvailable()) try { NoiseSuppressor.create(r.getAudioSessionId()).setEnabled(true); } catch (Exception ignored) { }
-        int outMin = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
+        int outMin = AudioTrack.getMinBufferSize(24000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioTrack t = new AudioTrack.Builder()
             .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            .setAudioFormat(new AudioFormat.Builder().setSampleRate(RATE).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+            .setAudioFormat(new AudioFormat.Builder().setSampleRate(24000).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
             .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(Math.max(outMin * 4, 16000)).build();
         rec = r; track = t;
         r.startRecording(); t.play();

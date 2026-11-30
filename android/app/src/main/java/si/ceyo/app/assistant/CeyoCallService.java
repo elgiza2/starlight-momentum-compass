@@ -30,13 +30,21 @@ import si.ceyo.app.R;
  */
 public class CeyoCallService extends Service {
     private WindowManager wm; private View bubble; private PowerManager.WakeLock lock; private String callId = "";
+    public static volatile boolean nativeActive;
+    private CeyoLiveCall audio;
+    private TextView callLabel;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
 
     @Override public int onStartCommand(Intent in, int flags, int startId) {
         CeyoChannels.ensure(this);
+        boolean nativeCall = in != null && in.getBooleanExtra("native", false);
+        if (audio != null && nativeCall) return START_NOT_STICKY;
+        if (nativeCall && si.ceyo.app.MainActivity.callActive) return START_NOT_STICKY;
+        if (!nativeCall && audio != null) { nativeActive = false; CeyoLiveCall running = audio; audio = null; running.end(); }
         String name = in == null || in.getStringExtra("botName") == null ? "Ceyo" : in.getStringExtra("botName");
         callId = in == null || in.getStringExtra("id") == null ? "" : in.getStringExtra("id");
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CeyoChannels.LIVE).setSmallIcon(R.drawable.ceyo_notification_icon)
-            .setContentTitle(name).setContentText("Call in progress").setOngoing(true).setContentIntent(CeyoIntents.open(this, "/", 702))
+            .setContentTitle(name).setContentText("Call in progress").setOngoing(true).setContentIntent(nativeCall ? CeyoIntents.listen(this, 702) : CeyoIntents.open(this, "/", 702))
             .setStyle(NotificationCompat.CallStyle.forOngoingCall(new Person.Builder().setName(name).build(), hangupIntent()))
             .setCategory(NotificationCompat.CATEGORY_CALL);
         int type = Build.VERSION.SDK_INT >= 30 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : 0;
@@ -45,6 +53,15 @@ public class CeyoCallService extends Service {
             try { lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ceyo:call"); lock.acquire(2 * 60 * 60 * 1000L); } catch (Exception ignored) { lock = null; }
         }
         if (bubble == null && CeyoIslandService.canShow(this)) showBubble(name);
+        if (nativeCall) {
+            nativeActive = true;
+            getSystemService(android.app.NotificationManager.class).cancel(800);
+            audio = new CeyoLiveCall(this, new CeyoLiveCall.Listener() {
+                public void onState(String state, String line) { handler.post(() -> { if (callLabel != null) { callLabel.setText("connecting".equals(state) ? "Connecting…" : "speaking".equals(state) ? "Speaking…" : "thinking".equals(state) ? "Thinking…" : "Listening…"); callLabel.setContentDescription(line == null ? state : line); } }); }
+                public void onEnded(String reason) { handler.post(() -> { if (!nativeActive) return; if (!"ended".equals(reason)) android.widget.Toast.makeText(CeyoCallService.this, "sign-in".equals(reason) ? "Open Ceyo to reconnect your session" : "Voice call unavailable. Please try again.", android.widget.Toast.LENGTH_LONG).show(); stopSelf(); }); }
+            });
+            audio.start(); handler.postDelayed(this::stopSelf, 2 * 60 * 60 * 1000L);
+        }
         return START_NOT_STICKY;
     }
 
@@ -65,6 +82,7 @@ public class CeyoCallService extends Service {
         GradientDrawable orbBg = new GradientDrawable(); orbBg.setShape(GradientDrawable.OVAL); orbBg.setColor(0x22FFFFFF); orb.setBackground(orbBg);
         pill.addView(orb, new LinearLayout.LayoutParams(dp(44), dp(44)));
         TextView label = new TextView(this); label.setText(name); label.setTextColor(0xFFFFFFFF); label.setTextSize(13); label.setMaxLines(1); label.setMaxWidth(dp(110));
+        callLabel = label;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.setMarginStart(dp(10)); lp.setMarginEnd(dp(10)); pill.addView(label, lp);
         FrameLayout end = new FrameLayout(this);
         GradientDrawable red = new GradientDrawable(); red.setShape(GradientDrawable.OVAL); red.setColor(0xFFFF3B30); end.setBackground(red);
@@ -87,7 +105,7 @@ public class CeyoCallService extends Service {
                     try { wm.updateViewLayout(pill, w); } catch (Exception ignored) { }
                     return true;
                 case MotionEvent.ACTION_UP:
-                    if (!moved[0]) try { CeyoIntents.open(this, "/", 702).send(); } catch (Exception ignored) { }
+                    if (!moved[0] && !nativeActive) try { CeyoIntents.open(this, "/", 702).send(); } catch (Exception ignored) { }
                     return true;
             }
             return false;
@@ -96,6 +114,10 @@ public class CeyoCallService extends Service {
     }
 
     @Override public void onDestroy() {
+        handler.removeCallbacksAndMessages(null); nativeActive = false;
+        if (audio != null) { CeyoLiveCall running = audio; audio = null; running.end(); }
+        si.ceyo.app.MainActivity.callActive = false;
+        stopForeground(STOP_FOREGROUND_REMOVE);
         if (bubble != null && wm != null) try { wm.removeView(bubble); } catch (Exception ignored) { }
         bubble = null;
         if (lock != null && lock.isHeld()) try { lock.release(); } catch (Exception ignored) { }

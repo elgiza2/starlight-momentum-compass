@@ -1,18 +1,19 @@
 # Roadmap — Android 1.3.0
 
 ## Current pass — 2026-11-30
-- [ ] Remove intermediate native robot; retain steady 3-second home robot.
-- [ ] Device gallery thumbnails in + without redesign; Android camera-only tile.
-- [ ] Wake-up requests authorize scheduled calls with cancellation safeguards.
-- [ ] Single call notification and policy-compliant full-screen ringing access.
-- [ ] Center task entry and add native home-screen voice memo utility.
-- [ ] Floating assistant independent of MainActivity; verify real audio ownership.
-- [ ] Signed test APK, publish matching web changes, delivery and honest verification.
+- [x] Transparent system splash; retain steady 3-second home AgentOrb.
+- [x] Bounded permitted device photos in +; original URI attachment, Android camera-only tile, unchanged design.
+- [x] Wake-up call intent recognizes Arabic/English requests and cancellations; actual scheduling remains the existing authenticated call tool.
+- [x] Single active-call notification and Android full-screen grant/settings path with policy tests.
+- [x] Center native task entry; add private local voice memo recording/playback from the widget.
+- [x] Standalone native assistant entry, encrypted expiring session and authenticated Deepgram audio; reuse owner-bound primary bot and saved voice.
+- [ ] Sign rebuilt v11 APK and publish matching web changes — delivery in progress.
+- [ ] Real-device gallery permissions, voice audio, lock-screen ringing and task/memo testing — requires an Android phone; sandbox cannot verify these.
 
 Done in first test build: version 1.3.0, animated robot splash, no long-press copy, "Ask Ceyo" text action, icon shortcuts.
 
 - Done: Tools + Market widgets, robot splash, contacts/location permissions, app lock, PiP calls, in-app update/review, predictive back
-- Splash: 2s minimum, home-page robot (owner request)
+- Splash: 3s minimum, home-page robot; transparent native icon.
 
 Done also: English notifications, Ceyo chime, reply/like actions.
 
@@ -24,7 +25,7 @@ Still open:
 - In-app updates, in-app review, Play subscriptions + 3-day trial check, AI content report button
 
 ## 1.3.0 round 3 (done, untested on device)
-- Steady 3s robot splash, Android 12 system splash pinned to robot
+- Steady 3s robot splash (superseded native robot by transparent icon in current pass)
 - Floating call bubble + background call service, full-screen incoming calls
 - Glass widgets with vector icons (Tools, Today checklist, Market, Robot)
 - Assistant prompt knows phone features
