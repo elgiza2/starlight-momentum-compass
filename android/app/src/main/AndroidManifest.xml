@@ -39,6 +39,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <action android:name="android.intent.action.VOICE_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <intent-filter android:label="Ask Ceyo">
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -53,9 +58,18 @@
         <receiver android:name=".assistant.CeyoBootReceiver" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>
-        <receiver android:name=".assistant.CeyoWidget" android:exported="false" android:label="Ceyo">
+        <receiver android:name=".assistant.CeyoWidget" android:exported="false" android:label="Ceyo robot">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ceyo_widget_info" />
+        </receiver>
+
+        <receiver android:name=".assistant.CeyoToolsWidget" android:exported="false" android:label="Ceyo tools">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ceyo_tools_widget_info" />
+        </receiver>
+        <receiver android:name=".assistant.CeyoMarketWidget" android:exported="false" android:label="Ceyo market">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ceyo_market_widget_info" />
         </receiver>
 
         <service android:name=".assistant.CeyoPushService" android:exported="false">

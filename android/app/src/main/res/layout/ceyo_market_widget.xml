@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/m_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="14dp" android:background="@drawable/ceyo_widget_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Market pulse" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/m_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#80FFFFFF" android:textSize="11sp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/m_rows" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="6dp" android:textColor="#FFFFFF" android:textSize="13sp" android:fontFamily="monospace" android:lineSpacingExtra="3dp" android:text="Loading prices…"/>
+    <TextView android:id="@+id/m_ask" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🤖 Ask Ceyo about the market" android:textColor="#000000" android:textSize="12sp" android:background="@drawable/ceyo_pill" android:paddingHorizontal="12dp" android:paddingVertical="5dp"/>
+</LinearLayout>

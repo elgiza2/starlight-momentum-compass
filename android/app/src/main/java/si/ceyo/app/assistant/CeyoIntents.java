@@ -24,8 +24,6 @@ public final class CeyoIntents {
         return PendingIntent.getActivity(c, code, openIntent(c, path), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    public static PendingIntent listen(Context c, int code) {
-        Intent i = new Intent(c, CeyoAssistantActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
+    /** Opens a live voice call with the main bot inside the app. */
+    public static PendingIntent listen(Context c, int code) { return open(c, "/?ceyoCall=1", code); }
 }

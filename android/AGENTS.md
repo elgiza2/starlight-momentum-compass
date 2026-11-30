@@ -15,7 +15,8 @@
 
 - Launcher shortcuts are published at runtime with ShortcutManagerCompat (not res/xml), and "Ask Ceyo" is a PROCESS_TEXT filter opening a prompt path. Why: static shortcut XML hard-codes one package and breaks the trial build.
 - The web AndroidSplash releases the native splash on mount (appReady) and runs the robot look-up / "ceyo" / morph animation until the first screen is ready. Why: the owner wants the animated robot, not the static icon, during load.
-- Test builds are signed and assembled in a /tmp copy of android/ with the uploaded kit; never write keys or build output into the repo. Why: keys stay out of source.
+- Test builds are signed and assembled in /root/abuild (setup.sh/build.sh, survives /tmp wipes) of android/ with the uploaded kit; never write keys or build output into the repo. Why: keys stay out of source.
 - Trial builds (CEYO_ANDROID_TRY=1) load and trust the Lovable published host via BuildConfig.WEB_HOST and capacitor.config.ts; store builds stay on app.ceyo.si. Why: the owner tests new web changes before the production domain is updated.
 - Mic, camera, audio-settings and Bluetooth-connect permissions are declared so WebView getUserMedia can trigger the system prompt at the moment of use. Why: undeclared permissions are silently denied.
 - The native launch icon is the robot's first frame (ceyo_splash_robot), not the app icon. Why: the owner wants no app icon at launch.
+- Widget and assistant taps open in-app paths (`?ceyoCall=1` for voice, `ceyoPrompt` for tools) instead of the unregistered CeyoAssistantActivity. Why: launching an unregistered activity crashes.

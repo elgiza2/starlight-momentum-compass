@@ -5,4 +5,6 @@
     <string name="widget_desc">Ceyo robot: talk to it from your home screen</string>
     <string name="sc_new_chat">New chat</string>
     <string name="sc_voice_note">Quick note</string>
+    <string name="tools_widget_desc">Voice memo, scan text, read a link and plan your day</string>
+    <string name="market_widget_desc">Live crypto prices with a quick AI outlook</string>
 </resources>

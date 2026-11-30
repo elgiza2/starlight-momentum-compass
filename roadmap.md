@@ -2,6 +2,9 @@
 
 Done in first test build: version 1.3.0, animated robot splash, no long-press copy, "Ask Ceyo" text action, icon shortcuts.
 
+- Home-screen widgets (tasks, voice memo, OCR, crypto) — owner says none exist yet; build now
+- Splash: 2s minimum, home-page robot (owner request)
+
 Next (approved, waiting on owner feedback on "ceyo test"):
 - Home widgets: tasks, voice memo, OCR scan, crypto/market
 - Android system actions (alarm, Do Not Disturb), default assistant, PiP call, audio ducking, headset controls
