@@ -12,10 +12,10 @@ import si.ceyo.app.R;
 /** Home-screen / lock-screen robot widget. Mood follows the time of day; the app can push the latest bot update. */
 public class CeyoWidget extends AppWidgetProvider {
     public static String mood(int hour) {
-        if (hour >= 5 && hour < 11) return "☕ Good morning — ready for today?";
-        if (hour >= 11 && hour < 18) return "🎯 Focus mode — ask me anything";
-        if (hour >= 18 && hour < 23) return "🌆 Good evening — review your day?";
-        return "🌙 Wind down — clear your mind";
+        if (hour >= 5 && hour < 11) return "Good morning — ready for today?";
+        if (hour >= 11 && hour < 18) return "Focus mode — ask me anything";
+        if (hour >= 18 && hour < 23) return "Good evening — review your day?";
+        return "Wind down — clear your mind";
     }
 
     public static void setStatus(Context c, String title, String text) {

@@ -141,7 +141,7 @@ function PhoneSettings({ nav }: { nav: Nav }) {
     <Group title="Voice check">
       <Row label="Test voice now" sub={st.recognizer === false ? "No speech service found — install or update the Google app" : "Opens the top island and listens; any problem is shown there"} onClick={() => phoneOpenSettings("test_voice")} />
       <Row label="Speech engine" sub={st.recognizers ? `Found: ${st.recognizers}` : "None found — install Speech Services by Google from Play Store"} value={st.recognizer_name || "Missing"} right={<span />} />
-      <Row label="Show over other apps" sub="Needed so the robot appears at the top when you call it" value={st.overlay ? "Allowed" : "Allow"} onClick={() => { phoneOpenSettings("overlay"); later(); }} />
+      <Row label="Show over other apps" sub="Keeps your voice call floating over other apps" value={st.overlay ? "Allowed" : "Allow"} onClick={() => { phoneOpenSettings("overlay"); later(); }} />
       <Row label="Run in background" sub="Stops the phone from closing the listener to save battery" value={st.battery ? "Allowed" : "Allow"} onClick={() => { phoneOpenSettings("battery"); later(); }} />
     </Group>
     <Group title="Phone assistant">

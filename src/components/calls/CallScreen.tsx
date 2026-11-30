@@ -9,6 +9,7 @@ import { sendCallFollowup } from "@/lib/calls/callFollowup";
 import { toast } from "sonner";
 import { startLiveAgentCall as startRealtimeCall } from "@/lib/audio/liveAgentCall";
 import { supabase } from "@/integrations/supabase/client";
+import { NATIVE_HANGUP_EVENT } from "@/lib/native/callBridge";
 import { calls, useCalls, type ActiveCall } from "@/lib/calls/callStore";
 import type { AgentInfo } from "@/lib/agentsky/client";
 import { Button } from "@/components/ui/button";
@@ -173,6 +174,8 @@ function VoiceCall({ call, minimized }: { call: ActiveCall; minimized: boolean }
   }, [choice.voiceId, choice.language, call.key, attempt]);
 
   const end = () => { connecting.current?.abort(); live.current?.end(); live.current = null; calls.end(); followUp(); };
+  const endRef = useRef(end); endRef.current = end;
+  useEffect(() => { const h = () => endRef.current(); window.addEventListener(NATIVE_HANGUP_EVENT, h); return () => window.removeEventListener(NATIVE_HANGUP_EVENT, h); }, []);
   void minimized; void muted; void setMuted;
   return <FloatingVoice call={call} phase={phase} level={() => live.current?.level() ?? 0} onEnd={end}>
     {needsTap && <button type="button" className="ig-float-note" onClick={async () => { if (await live.current?.resumeAudio()) setNeedsTap(false); }}><Volume2 size={14} />{ar ? "اضغط لتشغيل الصوت" : "Tap for sound"}</button>}
@@ -389,6 +392,8 @@ function VideoCall({ call, minimized }: { call: ActiveCall; minimized: boolean }
   }, [call.key, attempt]);
 
   const end = () => { followUp(); replace(null, "off"); calls.end(); };
+  const endRef = useRef(end); endRef.current = end;
+  useEffect(() => { const h = () => endRef.current(); window.addEventListener(NATIVE_HANGUP_EVENT, h); return () => window.removeEventListener(NATIVE_HANGUP_EVENT, h); }, []);
   const sharing = source === "screen";
   return <Shell call={call} minimized={minimized} connected={status === "live"} status={status} videoId={videoId}
     video={<><CallBackdrop agent={call.agent} /><video ref={remoteRef} id={videoId} className="ig-call-remote" data-live={status === "live" || undefined} autoPlay playsInline muted /><audio ref={audioRef} autoPlay /></>}

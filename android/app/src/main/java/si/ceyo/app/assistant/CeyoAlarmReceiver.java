@@ -86,7 +86,7 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
             .setContentTitle(name).setContentText("video".equals(callKind) ? "Video call from Ceyo" : "Voice call from Ceyo")
             .setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, decline, answer))
             .setCategory(NotificationCompat.CATEGORY_CALL).setPriority(NotificationCompat.PRIORITY_MAX)
-            .setContentIntent(full).setOngoing(true).setTimeoutAfter(45000);
+            .setContentIntent(full).setFullScreenIntent(full, true).setOngoing(true).setTimeoutAfter(45000);
         post(c, ("call" + id).hashCode(), b);
     }
 

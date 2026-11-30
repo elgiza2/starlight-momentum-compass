@@ -21,17 +21,7 @@ import si.ceyo.app.R;
 public class CeyoMarketWidget extends AppWidgetProvider {
     static final String[][] COINS = { {"bitcoin", "BTC"}, {"ethereum", "ETH"}, {"solana", "SOL"}, {"the-open-network", "TON"} };
 
-    public static String format(JSONObject o) {
-        StringBuilder b = new StringBuilder();
-        for (String[] coin : COINS) {
-            JSONObject x = o.optJSONObject(coin[0]);
-            if (x == null) continue;
-            double p = x.optDouble("usd", 0), ch = x.optDouble("usd_24h_change", 0);
-            String price = p >= 100 ? String.format(Locale.US, "$%,.0f", p) : String.format(Locale.US, "$%.2f", p);
-            b.append(String.format(Locale.US, "%-4s %10s  %s%.1f%%\n", coin[1], price, ch >= 0 ? "▲" : "▼", Math.abs(ch)));
-        }
-        return b.toString().trim();
-    }
+    static String price(double p) { return p >= 100 ? String.format(Locale.US, "$%,.0f", p) : String.format(Locale.US, "$%.2f", p); }
 
     @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
         draw(c, m, ids);
@@ -42,23 +32,37 @@ public class CeyoMarketWidget extends AppWidgetProvider {
                 h.setConnectTimeout(8000); h.setReadTimeout(8000);
                 StringBuilder s = new StringBuilder();
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream()))) { String l; while ((l = r.readLine()) != null) s.append(l); }
-                String rows = format(new JSONObject(s.toString()));
-                if (!rows.isEmpty()) Routines.prefs(c).edit().putString("m_rows", rows).putLong("m_at", System.currentTimeMillis()).apply();
+                JSONObject o = new JSONObject(s.toString());
+                if (o.length() > 0) Routines.prefs(c).edit().putString("m_json", o.toString()).putLong("m_at", System.currentTimeMillis()).apply();
             } catch (Exception ignored) { /* keep last cached prices */ }
             draw(c, m, m.getAppWidgetIds(new ComponentName(c, CeyoMarketWidget.class)));
             done.finish();
         }).start();
     }
 
+    static final int[][] ROWS = {
+        { R.id.m_s0, R.id.m_p0, R.id.m_a0, R.id.m_c0 }, { R.id.m_s1, R.id.m_p1, R.id.m_a1, R.id.m_c1 },
+        { R.id.m_s2, R.id.m_p2, R.id.m_a2, R.id.m_c2 }, { R.id.m_s3, R.id.m_p3, R.id.m_a3, R.id.m_c3 } };
+
     static void draw(Context c, AppWidgetManager m, int[] ids) {
         SharedPreferences p = Routines.prefs(c);
         long at = p.getLong("m_at", 0);
+        JSONObject o; try { o = new JSONObject(p.getString("m_json", "{}")); } catch (Exception e) { o = new JSONObject(); }
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.ceyo_market_widget);
-            v.setTextViewText(R.id.m_rows, p.getString("m_rows", "Loading prices…"));
-            v.setTextViewText(R.id.m_time, at == 0 ? "" : new SimpleDateFormat("HH:mm", Locale.US).format(new Date(at)));
+            for (int r = 0; r < COINS.length; r++) {
+                int[] row = ROWS[r]; JSONObject x = o.optJSONObject(COINS[r][0]);
+                v.setTextViewText(row[0], COINS[r][1]);
+                if (x == null) { v.setTextViewText(row[1], "--"); v.setTextViewText(row[3], ""); v.setImageViewResource(row[2], android.R.color.transparent); continue; }
+                double ch = x.optDouble("usd_24h_change", 0); boolean up = ch >= 0;
+                v.setTextViewText(row[1], price(x.optDouble("usd", 0)));
+                v.setImageViewResource(row[2], up ? R.drawable.ic_widget_up : R.drawable.ic_widget_down);
+                v.setTextViewText(row[3], String.format(Locale.US, "%.1f%%", Math.abs(ch)));
+                v.setTextColor(row[3], up ? 0xFF34E39B : 0xFFFF5C7A);
+            }
+            v.setTextViewText(R.id.m_time, at == 0 ? "Updating" : new SimpleDateFormat("HH:mm", Locale.US).format(new Date(at)));
             v.setOnClickPendingIntent(R.id.m_ask, CeyoIntents.open(c, "/?ceyoSend=0&ceyoPrompt=" + Uri.encode("Give me a quick market outlook for BTC, ETH, SOL and TON today."), 501));
-            v.setOnClickPendingIntent(R.id.m_rows, CeyoIntents.open(c, "/wallet", 502));
+            v.setOnClickPendingIntent(R.id.m_root, CeyoIntents.open(c, "/wallet", 502));
             m.updateAppWidget(id, v);
         }
     }

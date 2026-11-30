@@ -68,7 +68,7 @@ public class CeyoRingActivity extends Activity {
             stopTone();
             if (call) { startActivity(CeyoIntents.openIntent(this, path)); finishRing(); return; }
             if (morning) {
-                String now = new SimpleDateFormat("h:mm", new Locale("ar")).format(new Date());
+                String now = new SimpleDateFormat("h:mm", Locale.US).format(new Date());
                 CeyoSpeech.speak(this, "Good morning! It's " + now + ". Preparing your daily briefing now.", "en");
                 startActivity(CeyoIntents.openIntent(this, "/?ceyoSend=1&ceyoPrompt=" + Uri.encode("Good morning, give me my daily briefing: weather, today's schedule and tasks, and the top news in my field.")));
             } else if (night) {

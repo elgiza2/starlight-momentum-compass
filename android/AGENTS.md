@@ -14,7 +14,7 @@
 - Android launch: native SplashScreen shows the robot first frame until MegsyAndroid.appReady() (30 s cap); AndroidSplash mirrors it until firstScreen detects ready content or displays retry. Why: one continuous loader instead of icon → second loader.
 
 - Launcher shortcuts are published at runtime with ShortcutManagerCompat (not res/xml), and "Ask Ceyo" is a PROCESS_TEXT filter opening a prompt path. Why: static shortcut XML hard-codes one package and breaks the trial build.
-- The web AndroidSplash releases the native splash on mount (appReady) and runs the robot look-up / "ceyo" / morph animation until the first screen is ready. Why: the owner wants the animated robot, not the static icon, during load.
+- The web AndroidSplash shows one steady home robot with "ceyo" for at least 3 s (longer until ready), no morphing; values-v31 pins the system splash to the robot on black. Why: owner asked for one robot and no launcher icon.
 - Test builds are signed and assembled in /root/abuild (setup.sh/build.sh, survives /tmp wipes) of android/ with the uploaded kit; never write keys or build output into the repo. Why: keys stay out of source.
 - Trial builds (CEYO_ANDROID_TRY=1) load and trust the Lovable published host via BuildConfig.WEB_HOST and capacitor.config.ts; store builds stay on app.ceyo.si. Why: the owner tests new web changes before the production domain is updated.
 - Mic, camera, audio-settings and Bluetooth-connect permissions are declared so WebView getUserMedia can trigger the system prompt at the moment of use. Why: undeclared permissions are silently denied.
@@ -23,3 +23,5 @@
 - Runtime permissions the web asks for (contacts, location, mic, camera) must be declared in the manifest and requested natively through MegsyBridge.openSettings or the WebView prompt. Why: undeclared permissions fail silently on "Enable".
 - App lock (prefs app_lock) gates MainActivity with BiometricPrompt (biometric or device credential) after 30 s away; PiP is entered on leave only while a call is active. Why: privacy without trapping users and no PiP outside calls.
 - Native notification, alarm and call copy is English; message notifications use channel ceyo_messages_v2 with res/raw/ceyo_chime (channel sounds are immutable, so a new sound needs a new channel id). Why: English-first app and a recognisable Ceyo sound.
+- Live calls: CeyoCallService shows a draggable glass bubble over other apps when overlay access exists; hang-up from bubble/notification dispatches action "hangup" to the web call screen. Incoming calls use a full-screen intent. Why: calls must survive leaving the app and ring over the lock screen.
+- Home widgets use glass drawables and vector icons only, never emoji; the Today checklist is stored on the phone (prefs w_tasks). Why: emoji render inconsistently across phones.

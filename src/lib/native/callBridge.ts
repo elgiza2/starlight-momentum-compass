@@ -22,6 +22,8 @@ declare global {
 const api = (): CallApi | null =>
   typeof window !== "undefined" && window.MegsyAndroid ? (window.MegsyAndroid as unknown as CallApi) : null;
 
+export const NATIVE_HANGUP_EVENT = "ceyo-native-hangup";
+
 export const hasNativeCalls = () => !!api()?.showIncomingCall;
 
 const safe = (fn: () => void) => { try { fn(); } catch { /* bridge errors never break the web call */ } };
@@ -56,6 +58,8 @@ export function nativeCallEnded(id: string): void { const a = api(); if (a?.call
 export function onNativeCallAction(handler: (callId: string, action: NativeCallAction) => void): () => void {
   if (typeof window === "undefined") return () => {};
   window.megsyNativeCallAction = (id, action) => {
+    // Hang-up from the floating bubble or ongoing-call notification ends the live call screen.
+    if (action === "hangup") { window.dispatchEvent(new Event(NATIVE_HANGUP_EVENT)); return; }
     if (action === "answer" || action === "decline" || action === "missed") handler(String(id), action);
   };
   return () => { delete window.megsyNativeCallAction; };
