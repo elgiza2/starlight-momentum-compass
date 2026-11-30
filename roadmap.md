@@ -13,3 +13,14 @@ Still open:
 - Biometric lock, offline reading + draft recovery, undo, custom notification sound and channels, inline reply + like
 - Predictive back, edge-to-edge, Material You, foldables, download manager, open code files
 - In-app updates, in-app review, Play subscriptions + 3-day trial check, AI content report button
+
+## 1.3.0 round 3 (done, untested on device)
+- Steady 3s robot splash, Android 12 system splash pinned to robot
+- Floating call bubble + background call service, full-screen incoming calls
+- Glass widgets with vector icons (Tools, Today checklist, Market, Robot)
+- Assistant prompt knows phone features
+
+## Open
+- Offline reading and trash bin
+- Do Not Disturb (needs special access)
+- 3-day trial (needs Play Console setup)
