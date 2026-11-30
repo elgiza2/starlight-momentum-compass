@@ -22,3 +22,4 @@
 - Widget and assistant taps open in-app paths (`?ceyoCall=1` for voice, `ceyoPrompt` for tools) instead of the unregistered CeyoAssistantActivity. Why: launching an unregistered activity crashes.
 - Runtime permissions the web asks for (contacts, location, mic, camera) must be declared in the manifest and requested natively through MegsyBridge.openSettings or the WebView prompt. Why: undeclared permissions fail silently on "Enable".
 - App lock (prefs app_lock) gates MainActivity with BiometricPrompt (biometric or device credential) after 30 s away; PiP is entered on leave only while a call is active. Why: privacy without trapping users and no PiP outside calls.
+- Native notification, alarm and call copy is English; message notifications use channel ceyo_messages_v2 with res/raw/ceyo_chime (channel sounds are immutable, so a new sound needs a new channel id). Why: English-first app and a recognisable Ceyo sound.

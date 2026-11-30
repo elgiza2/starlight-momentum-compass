@@ -14,7 +14,7 @@ import si.ceyo.app.R;
 /** Fires scheduled alarms, reminders, bot calls and daily routines (morning briefing / night reflection). */
 public class CeyoAlarmReceiver extends BroadcastReceiver {
     public static final String KIND_ALARM = "alarm", KIND_REMINDER = "reminder", KIND_CALL = "call", KIND_MORNING = "morning", KIND_NIGHT = "night", KIND_NUDGE = "nudge";
-    private static final String[] NUDGES = {"واحشني والله، فينك كده؟ 👀", "عامل إيه النهارده؟ لو محتاج حاجة أنا هنا", "خد استراحة صغيرة واشرب مية 💧", "إيه أخبار اللي كنت شغال عليه؟ أساعدك؟", "بقالك فترة مكلمتنيش، كل حاجة تمام؟"};
+    private static final String[] NUDGES = {"Haven't heard from you in a while 👀", "How's your day going? I'm here if you need anything", "Take a short break and drink some water 💧", "How's that thing you were working on? Want a hand?", "It's been a while — everything OK?"};
 
     static PendingIntent pi(Context c, String kind, String id, String title, String extra, String path) {
         Intent i = new Intent(c, CeyoAlarmReceiver.class).setAction("si.ceyo.app.FIRE." + kind)
@@ -55,10 +55,10 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             PendingIntent full = PendingIntent.getActivity(c, id.hashCode(), ring, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             boolean night = KIND_NIGHT.equals(kind);
-            if (night) { CeyoMessage.post(c, ("routine" + kind).hashCode(), null, "قبل ما تنام 🌙 في أفكار عايز تفضّيها؟ قولي يومك كان عامل إزاي", CeyoRobot.path(c)); return; }
+            if (night) { CeyoMessage.post(c, ("routine" + kind).hashCode(), null, "Before you sleep 🌙 anything on your mind? Tell me how your day went", CeyoRobot.path(c)); return; }
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, night ? CeyoChannels.UPDATES : CeyoChannels.ALARMS)
-                .setSmallIcon(R.mipmap.ic_launcher).setContentTitle(night ? "Ceyo · قبل النوم" : "Ceyo · صباح الخير")
-                .setContentText(night ? "في أفكار عايز تفضّيها قبل ما تنام؟" : "اضغط عشان أقولك ملخص يومك")
+                .setSmallIcon(R.mipmap.ic_launcher).setContentTitle(night ? "Ceyo · Bedtime" : "Ceyo · Good morning")
+                .setContentText(night ? "Anything to clear from your mind before sleep?" : "Tap for your daily briefing")
                 .setContentIntent(full).setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_HIGH);
             if (!night) b.setCategory(NotificationCompat.CATEGORY_ALARM);
             post(c, ("routine" + kind).hashCode(), b);
@@ -67,7 +67,7 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             PendingIntent full = PendingIntent.getActivity(c, id.hashCode(), ring, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             post(c, id.hashCode(), new NotificationCompat.Builder(c, CeyoChannels.ALARMS).setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("Ceyo · منبه").setContentText(title).setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setContentTitle("Ceyo · Alarm").setContentText(title).setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setPriority(NotificationCompat.PRIORITY_MAX).setContentIntent(full).setAutoCancel(true));
         }
     }
@@ -83,7 +83,7 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
         PendingIntent decline = PendingIntent.getBroadcast(c, ("dec" + id).hashCode(), dec, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Person caller = new Person.Builder().setName(name).setImportant(true).build();
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CeyoChannels.CALLS).setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(name).setContentText("video".equals(callKind) ? "مكالمة فيديو من Ceyo" : "مكالمة صوتية من Ceyo")
+            .setContentTitle(name).setContentText("video".equals(callKind) ? "Video call from Ceyo" : "Voice call from Ceyo")
             .setStyle(NotificationCompat.CallStyle.forIncomingCall(caller, decline, answer))
             .setCategory(NotificationCompat.CATEGORY_CALL).setPriority(NotificationCompat.PRIORITY_MAX)
             .setContentIntent(full).setOngoing(true).setTimeoutAfter(45000);

@@ -5,7 +5,9 @@ Done in first test build: version 1.3.0, animated robot splash, no long-press co
 - Done: Tools + Market widgets, robot splash, contacts/location permissions, app lock, PiP calls, in-app update/review, predictive back
 - Splash: 2s minimum, home-page robot (owner request)
 
-Next (approved, waiting on owner feedback on "ceyo test"):
+Done also: English notifications, Ceyo chime, reply/like actions.
+
+Still open:
 - Home widgets: tasks, voice memo, OCR scan, crypto/market
 - Android system actions (alarm, Do Not Disturb), default assistant, PiP call, audio ducking, headset controls
 - Biometric lock, offline reading + draft recovery, undo, custom notification sound and channels, inline reply + like

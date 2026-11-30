@@ -18,7 +18,7 @@ public class CeyoCallService extends Service {
         Intent hang = new Intent(this, CeyoCallActionReceiver.class).setAction("si.ceyo.app.HANGUP").putExtra("id", in == null ? "" : in.getStringExtra("id"));
         android.app.PendingIntent hangPi = android.app.PendingIntent.getBroadcast(this, 701, hang, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CeyoChannels.LIVE).setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(name).setContentText("مكالمة شغالة").setOngoing(true).setContentIntent(CeyoIntents.open(this, "/", 702))
+            .setContentTitle(name).setContentText("Call in progress").setOngoing(true).setContentIntent(CeyoIntents.open(this, "/", 702))
             .setStyle(NotificationCompat.CallStyle.forOngoingCall(new Person.Builder().setName(name).build(), hangPi))
             .setCategory(NotificationCompat.CATEGORY_CALL);
         int type = Build.VERSION.SDK_INT >= 30 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE : 0;

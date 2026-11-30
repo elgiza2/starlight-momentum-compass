@@ -92,7 +92,7 @@ public class CeyoLiveCall {
                 String role = m.optString("role"), said = m.optString("transcript").trim();
                 boolean fin = "final".equals(m.optString("transcriptType"));
                 if ("user".equals(role) && assistantTalking && said.length() > 2) clearPlayback(); // barge-in
-                if (fin && said.length() > 0) out.onState("user".equals(role) ? "thinking" : "speaking", ("user".equals(role) ? "إنت: " : "") + said);
+                if (fin && said.length() > 0) out.onState("user".equals(role) ? "thinking" : "speaking", ("user".equals(role) ? "You: " : "") + said);
             } else if ("user-interrupted".equals(type) || "clear".equals(type)) {
                 clearPlayback();
             } else if ("status-update".equals(type) && "ended".equals(m.optString("status"))) {

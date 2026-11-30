@@ -21,9 +21,9 @@ public class CeyoCarReceiver extends BroadcastReceiver {
         try { cls = d == null || d.getBluetoothClass() == null ? -1 : d.getBluetoothClass().getDeviceClass(); } catch (SecurityException e) { return; }
         if (!isCar(cls)) return;
         CeyoChannels.ensure(c);
-        CeyoSpeech.speak(c, "أهلاً بيك، شغّلت وضع القيادة. رايح فين النهارده؟", "ar");
+        CeyoSpeech.speak(c, "Hi! Driving mode is on. Where are you heading today?", "en");
         CeyoAlarmReceiver.post(c, 501, new NotificationCompat.Builder(c, CeyoChannels.UPDATES).setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Ceyo · وضع القيادة").setContentText("اضغط واتكلم من غير ما تكتب")
-            .setContentIntent(CeyoIntents.listen(c, 502)).addAction(0, "اتكلم", CeyoIntents.listen(c, 503)).setAutoCancel(true));
+            .setContentTitle("Ceyo · Driving mode").setContentText("Tap and talk, no typing needed")
+            .setContentIntent(CeyoIntents.listen(c, 502)).addAction(0, "Talk", CeyoIntents.listen(c, 503)).setAutoCancel(true));
     }
 }

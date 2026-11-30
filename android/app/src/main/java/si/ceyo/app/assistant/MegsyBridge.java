@@ -88,7 +88,7 @@ public class MegsyBridge {
     /** Compact robot + state, expanded robot + current action. Android/OEM owns the status-bar chip. */
     @JavascriptInterface public void liveUpdate(String json) {
         if (!trusted()) return; JSONObject o = parse(json); CeyoChannels.ensure(ctx());
-        String state = o.optString("state", "thinking"), title = o.optString("title", "يفكر…"), text = o.optString("text", "");
+        String state = o.optString("state", "thinking"), title = o.optString("title", "Thinking…"), text = o.optString("text", "");
         android.widget.RemoteViews compact = new android.widget.RemoteViews(ctx().getPackageName(), R.layout.ceyo_live_compact);
         android.widget.RemoteViews expanded = new android.widget.RemoteViews(ctx().getPackageName(), R.layout.ceyo_live_expanded);
         android.graphics.Bitmap robot = CeyoRobot.bitmap(ctx(), state, 128);
