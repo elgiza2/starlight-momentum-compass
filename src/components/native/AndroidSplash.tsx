@@ -1,5 +1,5 @@
 /**
- * Android-app-only boot splash. The robot looks up, "ceyo" is drawn beneath it, then the
+ * Android-app-only boot splash. A white robot looks around, "ceyo" is drawn beneath it, and the
  * robot stays steady for 3 seconds (longer if the first screen is not ready) before fading out.
  * The native splash is released on mount so this animation is what the user sees.
  * Never renders on the web.
