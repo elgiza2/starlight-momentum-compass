@@ -7,7 +7,7 @@
 - [x] Single active-call notification and Android full-screen grant/settings path with policy tests.
 - [x] Center native task entry; add private local voice memo recording/playback from the widget.
 - [x] Standalone native assistant entry, encrypted expiring session and authenticated Deepgram audio; reuse owner-bound primary bot and saved voice.
-- [ ] Sign rebuilt v11 APK and publish matching web changes — delivery in progress.
+- [x] Rebuilt and signed v11 arm64 APK; signature, alignment, trusted test host and secret-file exclusion verified. Web publication was requested; host responds HTTP 200, private voice endpoint rejects unauthenticated access (401).
 - [ ] Real-device gallery permissions, voice audio, lock-screen ringing and task/memo testing — requires an Android phone; sandbox cannot verify these.
 
 Done in first test build: version 1.3.0, animated robot splash, no long-press copy, "Ask Ceyo" text action, icon shortcuts.

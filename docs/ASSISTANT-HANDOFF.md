@@ -1,6 +1,16 @@
 # Assistant repair — living handoff
 
-Updated: 2026-11-18. Phase: Android 1.2.7/versionCode 7 uploaded to Google Play Alpha; external five-minute trigger still requires independent schedule-event verification.
+Updated: 2026-11-30. Phase: Ceyo Try 1.3.0-try/versionCode 11 rebuilt and signed with the newly uploaded signing kit. Arm64 APK is 54,216,330 bytes; signature, alignment, package identity, test host and private-file exclusion verified. This is a test APK, not a new Play upload.
+
+## Current release boundaries
+- Trial web host is https://starlight-momentum-compass.lovable.app; production remains https://app.ceyo.si. The published trial host returned HTTP 200 and rejected an unauthenticated native voice request with HTTP 401.
+- Source implements a transparent system splash followed by one 3-second-minimum home AgentOrb; native gallery thumbnails with original URI attachment; standalone authenticated Deepgram voice and a single call service; policy-gated full-screen ringing; centered widget task entry and private local voice memos.
+- The native assistant uses an encrypted expiring user session and the owner's saved primary-bot voice. Sign in and initialize a voice call inside Ceyo once before standalone activation; microphone/overlay access is requested at use.
+- Standalone live voice is conversational, not an independent action-execution engine. Wake-up intents in text use existing authenticated scheduled-call tools; direct native OCR/link tools, offline history/trash and Play trial activation remain separate unfinished work.
+- Current manifest leaves notification-reader/wake-word/call-screening services unregistered. Trial Firebase configuration includes si.ceyo.app.trial, but this does not prove push delivery or closed-phone ringing.
+- No Android device or authenticated external-Supabase test session is available. Gallery grants, real audio, screen-lock ringing, permission behavior and OEM power-button mapping remain unverified; full-screen notification behavior cannot override Android policy.
+- Web tests: 43 passed in seven focused files after receiving the signing kit. Previous isolated browser checks used simulated photo bridge data, not real MediaStore or a signed-in account.
+- Gradle assembleRelease and FullScreenIntentPolicyTest completed successfully after a clean staging rebuild. Delivery: android-1.3.0-v11/ceyo test.apk in Files, retaining the previous APK. No signing credentials or service-account contents are included in source, handoff or delivery.
 
 ## Read first
 Read docs/ARCHITECTURE.md, root AGENTS.md, android/AGENTS.md, README.md and the active section of roadmap.md. Update this document at the start and end of each implementation phase, not with a background timer. Nothing continues after the agent's turn ends.
