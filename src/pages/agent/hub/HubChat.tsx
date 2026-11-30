@@ -355,8 +355,17 @@ export function HubChat({
       pinnedRef.current = next;
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; setPinned(pinnedRef.current); });
     };
+    // The reader's intent to scroll up must win over auto-follow before the scroll event lands.
+    const release = () => { if (!pinnedRef.current) return; pinnedRef.current = false; if (!frame) frame = requestAnimationFrame(() => { frame = 0; setPinned(pinnedRef.current); }); };
+    let touchY = 0;
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? 0; };
+    const onTouchMove = (e: TouchEvent) => { if ((e.touches[0]?.clientY ?? 0) - touchY > 6) release(); };
+    const onWheel = (e: WheelEvent) => { if (e.deltaY < 0) release(); };
     el.addEventListener("scroll", onScroll, { passive: true });
-    return () => { el.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: true });
+    return () => { el.removeEventListener("scroll", onScroll); el.removeEventListener("touchstart", onTouchStart); el.removeEventListener("touchmove", onTouchMove); el.removeEventListener("wheel", onWheel); cancelAnimationFrame(frame); };
   }, []);
   useLayoutEffect(() => { const el = scroller.current; if (el && pinnedRef.current) el.scrollTop = el.scrollHeight; }, [s.turns, s.queue, pinned]);
   useEffect(() => {
