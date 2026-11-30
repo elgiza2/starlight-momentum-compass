@@ -7,7 +7,7 @@ import java.util.Calendar;
 /** Daily morning briefing and night reflection times chosen by the user (stored on the phone only). */
 public final class Routines {
     private Routines() {}
-    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("ceyo_assistant", Context.MODE_PRIVATE); }
+    public static SharedPreferences prefs(Context c) { return c.getSharedPreferences("ceyo_assistant", Context.MODE_PRIVATE); }
 
     public static long nextAt(int hour, int minute, long now) {
         Calendar cal = Calendar.getInstance();
