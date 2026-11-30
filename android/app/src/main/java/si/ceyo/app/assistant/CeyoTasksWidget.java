@@ -81,8 +81,7 @@ public class CeyoTasksWidget extends AppWidgetProvider {
             Intent add = new Intent(c, CeyoTaskInputActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             v.setOnClickPendingIntent(R.id.k_add, PendingIntent.getActivity(c, 610, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             v.setOnClickPendingIntent(R.id.k_empty, PendingIntent.getActivity(c, 611, add, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-            String prompt = open == 0 ? "Help me plan my day. My tasks: " : "Order my day and estimate time for each task:\n" + list;
-            v.setOnClickPendingIntent(R.id.k_plan, CeyoIntents.open(c, "/?ceyoSend=0&ceyoPrompt=" + Uri.encode(prompt), 612));
+            v.setOnClickPendingIntent(R.id.k_plan, CeyoToolsWidget.tool(c, "plan", 612));
             m.updateAppWidget(id, v);
         }
     }

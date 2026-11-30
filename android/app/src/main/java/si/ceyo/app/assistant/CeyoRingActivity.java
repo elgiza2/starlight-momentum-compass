@@ -35,7 +35,7 @@ public class CeyoRingActivity extends Activity {
         kind = getIntent().getStringExtra("kind");
         id = String.valueOf(getIntent().getStringExtra("id"));
         path = CeyoIntents.safePath(getIntent().getStringExtra("path"));
-        if (getIntent().getBooleanExtra("answer", false)) { startActivity(CeyoIntents.openIntent(this, path)); finishRing(); return; }
+        if (getIntent().getBooleanExtra("answer", false)) { CeyoAlarmReceiver.cancelRinging(this); startActivity(CeyoIntents.openIntent(this, path)); finishRing(); return; }
         String title = getIntent().getStringExtra("title");
         boolean call = CeyoAlarmReceiver.KIND_CALL.equals(kind);
         boolean morning = CeyoAlarmReceiver.KIND_MORNING.equals(kind);
@@ -67,7 +67,7 @@ public class CeyoRingActivity extends Activity {
         no.setOnClickListener(v -> { if (call) MegsyBridge.dispatchCallAction(id, "decline"); finishRing(); });
         yes.setOnClickListener(v -> {
             stopTone();
-            if (call) { startActivity(CeyoIntents.openIntent(this, path)); finishRing(); return; }
+            if (call) { CeyoAlarmReceiver.cancelRinging(this); startActivity(CeyoIntents.openIntent(this, path)); finishRing(); return; }
             if (morning) {
                 String now = new SimpleDateFormat("h:mm", Locale.US).format(new Date());
                 CeyoSpeech.speak(this, "Good morning! It's " + now + ". Preparing your daily briefing now.", "en");

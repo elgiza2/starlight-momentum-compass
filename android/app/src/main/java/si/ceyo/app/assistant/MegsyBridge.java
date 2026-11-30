@@ -78,7 +78,30 @@ public class MegsyBridge {
     }
 
     @JavascriptInterface public void scheduleCall(String json) { if (!trusted()) return; JSONObject o = parse(json);
-        CeyoAlarmReceiver.schedule(ctx(), CeyoAlarmReceiver.KIND_CALL, o.optString("id"), o.optString("botName"), o.optString("kind"), o.optString("path", "/"), o.optLong("at")); }
+        CeyoAlarmReceiver.schedule(ctx(), CeyoAlarmReceiver.KIND_CALL, o.optString("id"), o.optString("botName"), o.optString("kind"), o.optString("path", "/"), o.optLong("at"));
+        activity.runOnUiThread(this::offerFullScreenRinging); }
+
+    /** Right after the user asks for a call: explain once a day why Android needs these two switches for a full-screen ring. */
+    private void offerFullScreenRinging() {
+        boolean overlay = CeyoIslandService.canShow(ctx());
+        boolean fullScreen = Build.VERSION.SDK_INT < 34 || ctx().getSystemService(NotificationManager.class).canUseFullScreenIntent();
+        if (overlay && fullScreen) return;
+        android.content.SharedPreferences p = Routines.prefs(ctx());
+        if (System.currentTimeMillis() - p.getLong("ring_ask_at", 0) < 20 * 60 * 60 * 1000L) return;
+        p.edit().putLong("ring_ask_at", System.currentTimeMillis()).apply();
+        Intent settings = !overlay
+            ? new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx().getPackageName()))
+            : new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + ctx().getPackageName()));
+        try {
+            new android.app.AlertDialog.Builder(activity)
+                .setTitle("Ring full screen")
+                .setMessage(!overlay
+                    ? "To show Ceyo's calls as a full screen like a real phone call, even while you use other apps, turn on \"Display over other apps\" for Ceyo."
+                    : "To ring full screen on the lock screen, turn on \"Full-screen notifications\" for Ceyo.")
+                .setPositiveButton("Open settings", (d, w) -> { try { activity.startActivity(settings); } catch (Exception e) { activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx().getPackageName()))); } })
+                .setNegativeButton("Not now", null).show();
+        } catch (Exception ignored) { }
+    }
     @JavascriptInterface public void showIncomingCall(String json) { if (!trusted()) return; JSONObject o = parse(json);
         CeyoAlarmReceiver.showIncomingCall(ctx(), o.optString("id"), o.optString("botName"), o.optString("kind"), CeyoIntents.safePath(o.optString("path", "/"))); }
     @JavascriptInterface public void cancelCall(String id) { if (!trusted()) return;
@@ -86,6 +109,7 @@ public class MegsyBridge {
     @JavascriptInterface public void callStarted(String json) { if (!trusted()) return; JSONObject o = parse(json);
         ctx().getSystemService(NotificationManager.class).cancel(800);
         ctx().getSystemService(NotificationManager.class).cancel(("call" + o.optString("id")).hashCode());
+        CeyoAlarmReceiver.cancelRinging(ctx());
         Intent i = new Intent(ctx(), CeyoCallService.class).putExtra("id", o.optString("id")).putExtra("botName", o.optString("botName", "Ceyo"));
         si.ceyo.app.MainActivity.callActive = true;
         try { if (Build.VERSION.SDK_INT >= 26) ctx().startForegroundService(i); else ctx().startService(i); } catch (Exception ignored) { } }

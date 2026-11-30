@@ -90,7 +90,8 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/ceyo_tasks_widget_info" />
         </receiver>
-        <activity android:name=".assistant.CeyoTaskInputActivity" android:exported="false" android:theme="@style/CeyoSheet" android:excludeFromRecents="true" android:taskAffinity="si.ceyo.app.tasks" android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity android:name=".assistant.CeyoQuickToolActivity" android:exported="false" android:theme="@style/CeyoSheet" android:excludeFromRecents="true" android:taskAffinity="${applicationId}.tools" android:windowSoftInputMode="stateVisible|adjustPan" />
+        <activity android:name=".assistant.CeyoTaskInputActivity" android:exported="false" android:theme="@style/CeyoSheet" android:excludeFromRecents="true" android:taskAffinity="si.ceyo.app.tasks" android:windowSoftInputMode="stateAlwaysVisible|adjustPan" />
         <service android:name=".assistant.CeyoCallService" android:exported="false" android:foregroundServiceType="microphone" />
         <service android:name=".assistant.CeyoPushService" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>

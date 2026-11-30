@@ -44,10 +44,10 @@ public class CeyoLiveCall {
     private int savedMode = AudioManager.MODE_NORMAL;
     private OkHttpClient http;
 
-    public static String key(Context c) { return CeyoVoiceSession.token(c); }
+    /** Non-empty when a phone session exists; safe on the main thread (no network). */
+    public static String key(Context c) { return CeyoVoiceSession.hasSession(c) ? "session" : ""; }
     public static void saveKey(Context c, String k) {
         // Legacy provider-key bridge is intentionally disabled. Only syncVoiceSession can provision audio.
-        if (k == null || k.isEmpty()) CeyoVoiceSession.clear(c);
     }
 
     public CeyoLiveCall(Context c, Listener l) { ctx = c.getApplicationContext(); out = l; }
@@ -69,8 +69,8 @@ public class CeyoLiveCall {
             try (OutputStream o = c.getOutputStream()) { o.write(request.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
             int code = c.getResponseCode();
             String body = read(code < 400 ? c.getInputStream() : c.getErrorStream());
-            if (code == 401) { saveKey(ctx, ""); finish("sign-in"); return; }
-            if (code != 200) { finish("server"); return; }
+            if (code == 401) { CeyoVoiceSession.expireAccess(ctx); finish("sign-in"); return; }
+            if (code != 200) { String why = ""; try { why = new JSONObject(body).optString("error"); } catch (Exception ignored) { } finish(why.isEmpty() ? "server" : "say:" + why); return; }
             JSONObject response = new JSONObject(body); String token = response.optString("token"); JSONObject settings = response.optJSONObject("settings");
             if (token.isEmpty() || settings == null) { finish("server"); return; }
             if (!live) return;

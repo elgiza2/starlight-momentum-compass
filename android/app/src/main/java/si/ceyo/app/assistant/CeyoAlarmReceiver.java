@@ -96,6 +96,16 @@ public class CeyoAlarmReceiver extends BroadcastReceiver {
         }
     }
 
+    /** Once a call is answered or started, no ringing notification may stay next to the live one. */
+    public static void cancelRinging(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {
+            for (android.service.notification.StatusBarNotification n : nm.getActiveNotifications())
+                if (CeyoChannels.CALLS.equals(n.getNotification().getChannelId())) nm.cancel(n.getTag(), n.getId());
+        } catch (Exception ignored) { }
+    }
+
     static void notify(Context c, int nid, String channel, String title, String text, String path) {
         post(c, nid, new NotificationCompat.Builder(c, channel).setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title)
             .setContentText(text).setStyle(new NotificationCompat.BigTextStyle().bigText(text))

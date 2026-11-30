@@ -34,12 +34,14 @@ import { Route as ApiComputerAgentRouteImport } from './routes/api/computer-agen
 import { Route as ApiDeepResearchRouteImport } from './routes/api/deep-research'
 import { Route as ApiDevAdminRouteImport } from './routes/api/dev-admin'
 import { Route as ApiDevAgentRouteImport } from './routes/api/dev-agent'
+import { Route as ApiDeviceSessionRouteImport } from './routes/api/device-session'
 import { Route as ApiLongRunRouteImport } from './routes/api/long-run'
 import { Route as ApiManusAdminRouteImport } from './routes/api/manus-admin'
 import { Route as ApiMarketNewsRouteImport } from './routes/api/market-news'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiPeopleBotRouteImport } from './routes/api/people-bot'
 import { Route as ApiPhoneRouteImport } from './routes/api/phone'
+import { Route as ApiQuickToolRouteImport } from './routes/api/quick-tool'
 import { Route as ApiReadUrlRouteImport } from './routes/api/read-url'
 import { Route as ApiRenderPdfRouteImport } from './routes/api/render-pdf'
 import { Route as ApiTradeableAssetsRouteImport } from './routes/api/tradeable-assets'
@@ -226,6 +228,11 @@ const ApiDevAgentRoute = ApiDevAgentRouteImport.update({
   path: '/api/dev-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiDeviceSessionRoute = ApiDeviceSessionRouteImport.update({
+  id: '/api/device-session',
+  path: '/api/device-session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLongRunRoute = ApiLongRunRouteImport.update({
   id: '/api/long-run',
   path: '/api/long-run',
@@ -254,6 +261,11 @@ const ApiPeopleBotRoute = ApiPeopleBotRouteImport.update({
 const ApiPhoneRoute = ApiPhoneRouteImport.update({
   id: '/api/phone',
   path: '/api/phone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQuickToolRoute = ApiQuickToolRouteImport.update({
+  id: '/api/quick-tool',
+  path: '/api/quick-tool',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiReadUrlRoute = ApiReadUrlRouteImport.update({
@@ -589,12 +601,14 @@ export interface FileRoutesByFullPath {
   '/api/deep-research': typeof ApiDeepResearchRoute
   '/api/dev-admin': typeof ApiDevAdminRoute
   '/api/dev-agent': typeof ApiDevAgentRoute
+  '/api/device-session': typeof ApiDeviceSessionRoute
   '/api/long-run': typeof ApiLongRunRoute
   '/api/manus-admin': typeof ApiManusAdminRoute
   '/api/market-news': typeof ApiMarketNewsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/people-bot': typeof ApiPeopleBotRoute
   '/api/phone': typeof ApiPhoneRoute
+  '/api/quick-tool': typeof ApiQuickToolRoute
   '/api/read-url': typeof ApiReadUrlRoute
   '/api/render-pdf': typeof ApiRenderPdfRoute
   '/api/tradeable-assets': typeof ApiTradeableAssetsRoute
@@ -682,12 +696,14 @@ export interface FileRoutesByTo {
   '/api/deep-research': typeof ApiDeepResearchRoute
   '/api/dev-admin': typeof ApiDevAdminRoute
   '/api/dev-agent': typeof ApiDevAgentRoute
+  '/api/device-session': typeof ApiDeviceSessionRoute
   '/api/long-run': typeof ApiLongRunRoute
   '/api/manus-admin': typeof ApiManusAdminRoute
   '/api/market-news': typeof ApiMarketNewsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/people-bot': typeof ApiPeopleBotRoute
   '/api/phone': typeof ApiPhoneRoute
+  '/api/quick-tool': typeof ApiQuickToolRoute
   '/api/read-url': typeof ApiReadUrlRoute
   '/api/render-pdf': typeof ApiRenderPdfRoute
   '/api/tradeable-assets': typeof ApiTradeableAssetsRoute
@@ -776,12 +792,14 @@ export interface FileRoutesById {
   '/api/deep-research': typeof ApiDeepResearchRoute
   '/api/dev-admin': typeof ApiDevAdminRoute
   '/api/dev-agent': typeof ApiDevAgentRoute
+  '/api/device-session': typeof ApiDeviceSessionRoute
   '/api/long-run': typeof ApiLongRunRoute
   '/api/manus-admin': typeof ApiManusAdminRoute
   '/api/market-news': typeof ApiMarketNewsRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/people-bot': typeof ApiPeopleBotRoute
   '/api/phone': typeof ApiPhoneRoute
+  '/api/quick-tool': typeof ApiQuickToolRoute
   '/api/read-url': typeof ApiReadUrlRoute
   '/api/render-pdf': typeof ApiRenderPdfRoute
   '/api/tradeable-assets': typeof ApiTradeableAssetsRoute
@@ -871,12 +889,14 @@ export interface FileRouteTypes {
     | '/api/deep-research'
     | '/api/dev-admin'
     | '/api/dev-agent'
+    | '/api/device-session'
     | '/api/long-run'
     | '/api/manus-admin'
     | '/api/market-news'
     | '/api/mcp'
     | '/api/people-bot'
     | '/api/phone'
+    | '/api/quick-tool'
     | '/api/read-url'
     | '/api/render-pdf'
     | '/api/tradeable-assets'
@@ -964,12 +984,14 @@ export interface FileRouteTypes {
     | '/api/deep-research'
     | '/api/dev-admin'
     | '/api/dev-agent'
+    | '/api/device-session'
     | '/api/long-run'
     | '/api/manus-admin'
     | '/api/market-news'
     | '/api/mcp'
     | '/api/people-bot'
     | '/api/phone'
+    | '/api/quick-tool'
     | '/api/read-url'
     | '/api/render-pdf'
     | '/api/tradeable-assets'
@@ -1057,12 +1079,14 @@ export interface FileRouteTypes {
     | '/api/deep-research'
     | '/api/dev-admin'
     | '/api/dev-agent'
+    | '/api/device-session'
     | '/api/long-run'
     | '/api/manus-admin'
     | '/api/market-news'
     | '/api/mcp'
     | '/api/people-bot'
     | '/api/phone'
+    | '/api/quick-tool'
     | '/api/read-url'
     | '/api/render-pdf'
     | '/api/tradeable-assets'
@@ -1151,12 +1175,14 @@ export interface RootRouteChildren {
   ApiDeepResearchRoute: typeof ApiDeepResearchRoute
   ApiDevAdminRoute: typeof ApiDevAdminRoute
   ApiDevAgentRoute: typeof ApiDevAgentRoute
+  ApiDeviceSessionRoute: typeof ApiDeviceSessionRoute
   ApiLongRunRoute: typeof ApiLongRunRoute
   ApiManusAdminRoute: typeof ApiManusAdminRoute
   ApiMarketNewsRoute: typeof ApiMarketNewsRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiPeopleBotRoute: typeof ApiPeopleBotRoute
   ApiPhoneRoute: typeof ApiPhoneRoute
+  ApiQuickToolRoute: typeof ApiQuickToolRoute
   ApiReadUrlRoute: typeof ApiReadUrlRoute
   ApiRenderPdfRoute: typeof ApiRenderPdfRoute
   ApiTradeableAssetsRoute: typeof ApiTradeableAssetsRoute
@@ -1396,6 +1422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDevAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/device-session': {
+      id: '/api/device-session'
+      path: '/api/device-session'
+      fullPath: '/api/device-session'
+      preLoaderRoute: typeof ApiDeviceSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/long-run': {
       id: '/api/long-run'
       path: '/api/long-run'
@@ -1436,6 +1469,13 @@ declare module '@tanstack/react-router' {
       path: '/api/phone'
       fullPath: '/api/phone'
       preLoaderRoute: typeof ApiPhoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/quick-tool': {
+      id: '/api/quick-tool'
+      path: '/api/quick-tool'
+      fullPath: '/api/quick-tool'
+      preLoaderRoute: typeof ApiQuickToolRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/read-url': {
@@ -1887,12 +1927,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiDeepResearchRoute: ApiDeepResearchRoute,
   ApiDevAdminRoute: ApiDevAdminRoute,
   ApiDevAgentRoute: ApiDevAgentRoute,
+  ApiDeviceSessionRoute: ApiDeviceSessionRoute,
   ApiLongRunRoute: ApiLongRunRoute,
   ApiManusAdminRoute: ApiManusAdminRoute,
   ApiMarketNewsRoute: ApiMarketNewsRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiPeopleBotRoute: ApiPeopleBotRoute,
   ApiPhoneRoute: ApiPhoneRoute,
+  ApiQuickToolRoute: ApiQuickToolRoute,
   ApiReadUrlRoute: ApiReadUrlRoute,
   ApiRenderPdfRoute: ApiRenderPdfRoute,
   ApiTradeableAssetsRoute: ApiTradeableAssetsRoute,

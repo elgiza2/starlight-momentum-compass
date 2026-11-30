@@ -149,7 +149,13 @@ public class MainActivity extends BridgeActivity {
             String t = reply.toString().trim(); if (t.length() > 1200) t = t.substring(0, 1200);
             path = base + (base.contains("?") ? "&" : "?") + "ceyoSend=1&ceyoPrompt=" + Uri.encode(t);
         } else if (in.hasExtra(CeyoIntents.EXTRA_PATH)) path = CeyoIntents.safePath(in.getStringExtra(CeyoIntents.EXTRA_PATH));
-        else if (Intent.ACTION_ASSIST.equals(in.getAction()) || "android.intent.action.VOICE_COMMAND".equals(in.getAction())) path = "/?ceyoCall=1";
+        else if (Intent.ACTION_ASSIST.equals(in.getAction()) || "android.intent.action.VOICE_COMMAND".equals(in.getAction())) {
+            // The assistant is a floating call over other apps; it never takes over the full app.
+            in.setAction(Intent.ACTION_MAIN);
+            startActivity(new Intent(this, si.ceyo.app.assistant.CeyoVoiceLaunchActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            moveTaskToBack(true);
+            return;
+        }
         else if (Intent.ACTION_PROCESS_TEXT.equals(in.getAction())) {
             CharSequence picked = in.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
             if (picked != null && picked.length() > 0) {

@@ -52,13 +52,15 @@ public class CeyoCallService extends Service {
         if (lock == null) {
             try { lock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ceyo:call"); lock.acquire(2 * 60 * 60 * 1000L); } catch (Exception ignored) { lock = null; }
         }
-        if (bubble == null && CeyoIslandService.canShow(this)) showBubble(name);
+        // In-app calls already shrink to a picture-in-picture window; a bubble too would be a second call indicator.
+        if (!nativeCall && bubble != null && wm != null) { try { wm.removeView(bubble); } catch (Exception ignored) { } bubble = null; callLabel = null; }
+        if (nativeCall && bubble == null && CeyoIslandService.canShow(this)) showBubble(name);
         if (nativeCall) {
             nativeActive = true;
             getSystemService(android.app.NotificationManager.class).cancel(800);
             audio = new CeyoLiveCall(this, new CeyoLiveCall.Listener() {
                 public void onState(String state, String line) { handler.post(() -> { if (callLabel != null) { callLabel.setText("connecting".equals(state) ? "Connecting…" : "speaking".equals(state) ? "Speaking…" : "thinking".equals(state) ? "Thinking…" : "Listening…"); callLabel.setContentDescription(line == null ? state : line); } }); }
-                public void onEnded(String reason) { handler.post(() -> { if (!nativeActive) return; if (!"ended".equals(reason)) android.widget.Toast.makeText(CeyoCallService.this, "sign-in".equals(reason) ? "Open Ceyo to reconnect your session" : "Voice call unavailable. Please try again.", android.widget.Toast.LENGTH_LONG).show(); stopSelf(); }); }
+                public void onEnded(String reason) { handler.post(() -> { if (!nativeActive) return; if (!"ended".equals(reason)) android.widget.Toast.makeText(CeyoCallService.this, reason != null && reason.startsWith("say:") ? reason.substring(4) : "sign-in".equals(reason) ? "Open Ceyo once to reconnect your session" : "mic".equals(reason) ? "Allow the microphone for Ceyo" : "Voice call unavailable. Please try again.", android.widget.Toast.LENGTH_LONG).show(); stopSelf(); }); }
             });
             audio.start(); handler.postDelayed(this::stopSelf, 2 * 60 * 60 * 1000L);
         }

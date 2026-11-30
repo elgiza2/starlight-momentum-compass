@@ -24,7 +24,7 @@ public class CeyoVoiceLaunchActivity extends Activity {
         Button button = new Button(this); button.setText(action); button.setOnClickListener(v -> click.run()); root.addView(button); setContentView(root);
     }
     private void startIfReady() {
-        if (CeyoVoiceSession.token(this).isEmpty()) { message("Open Ceyo and sign in to reconnect the voice assistant.", "Close", this::finish); return; }
+        if (!CeyoVoiceSession.hasSession(this)) { message("Open Ceyo once while signed in, then the voice assistant works from anywhere.", "Close", this::finish); return; }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             message("Allow the microphone to talk with Ceyo over other apps.", "Continue", () -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 91)); return;
         }
