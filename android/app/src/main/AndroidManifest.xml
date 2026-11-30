@@ -23,15 +23,20 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="ceyo" android:host="auth" android:path="/callback" />
             </intent-filter>
-            <intent-filter android:label="اسأل Ceyo">
+            <intent-filter android:label="Ask Ceyo">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/*" />
             </intent-filter>
-            <intent-filter android:label="اسأل Ceyo">
+            <intent-filter android:label="Ask Ceyo">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="Ask Ceyo">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
         <activity android:name=".assistant.CeyoRingActivity" android:exported="false" android:theme="@style/AppTheme.NoActionBar"

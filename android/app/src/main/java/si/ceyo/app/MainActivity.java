@@ -47,6 +47,22 @@ public class MainActivity extends BridgeActivity {
         web.addJavascriptInterface(assistant, "MegsyAndroid");
         web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         handleLaunch(getIntent());
+        publishShortcuts();
+    }
+
+    /** Long-press launcher shortcuts; built at runtime so trial and store packages both work. */
+    private void publishShortcuts() {
+        try {
+            java.util.List<androidx.core.content.pm.ShortcutInfoCompat> list = new java.util.ArrayList<>();
+            String[][] items = { {"new_chat", getString(R.string.sc_new_chat), "/chat"},
+                {"voice_note", getString(R.string.sc_voice_note), "/?ceyoSend=0&ceyoPrompt=" + Uri.encode("Quick note: ")} };
+            for (String[] it : items) {
+                Intent i = new Intent(this, MainActivity.class).setAction(Intent.ACTION_VIEW).putExtra(CeyoIntents.EXTRA_PATH, it[2]);
+                list.add(new androidx.core.content.pm.ShortcutInfoCompat.Builder(this, it[0]).setShortLabel(it[1])
+                    .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(this, R.mipmap.ic_launcher)).setIntent(i).build());
+            }
+            androidx.core.content.pm.ShortcutManagerCompat.setDynamicShortcuts(this, list);
+        } catch (Exception ignored) { }
     }
 
     /** True while Ceyo is on screen: message pushes are then not shown, like WhatsApp. */
@@ -77,13 +93,20 @@ public class MainActivity extends BridgeActivity {
             String t = reply.toString().trim(); if (t.length() > 1200) t = t.substring(0, 1200);
             path = base + (base.contains("?") ? "&" : "?") + "ceyoSend=1&ceyoPrompt=" + Uri.encode(t);
         } else if (in.hasExtra(CeyoIntents.EXTRA_PATH)) path = CeyoIntents.safePath(in.getStringExtra(CeyoIntents.EXTRA_PATH));
+        else if (Intent.ACTION_PROCESS_TEXT.equals(in.getAction())) {
+            CharSequence picked = in.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT);
+            if (picked != null && picked.length() > 0) {
+                String t = picked.toString(); if (t.length() > 1200) t = t.substring(0, 1200);
+                path = "/?ceyoSend=0&ceyoPrompt=" + Uri.encode(t + "\n\nExplain this:");
+            }
+        }
         else if (Intent.ACTION_SEND.equals(in.getAction())) {
             CharSequence shared = in.getCharSequenceExtra(Intent.EXTRA_TEXT);
             String subject = in.getStringExtra(Intent.EXTRA_SUBJECT);
             if (shared != null && shared.length() > 0) {
                 String t = shared.toString(); if (t.length() > 1200) t = t.substring(0, 1200);
-                path = "/?ceyoSend=0&ceyoPrompt=" + Uri.encode((subject != null ? subject + "\n" : "") + t + "\n\nلخّصلي ده أو قولي رأيك:");
-            } else path = "/?ceyoSend=0&ceyoPrompt=" + Uri.encode("بعتلك صورة/ملف من تطبيق تاني، ارفعه هنا من زر +");
+                path = "/?ceyoSend=0&ceyoPrompt=" + Uri.encode((subject != null ? subject + "\n" : "") + t + "\n\nSummarize this:");
+            } else path = "/?ceyoSend=0&ceyoPrompt=" + Uri.encode("I shared a photo or file from another app. Attach it with +");
         }
         in.removeExtra(CeyoIntents.EXTRA_PATH);
         if (path == null || "/".equals(path) && getBridge().getWebView().getUrl() != null) return;
