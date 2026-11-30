@@ -1,7 +1,8 @@
 # Roadmap — Android 1.3.0
 
 ## Current pass — 2026-11-30
-- [ ] Production release: app.ceyo.si host, package si.ceyo.app, signed AAB; Play subscription products/base plans/3-day trial set up automatically from the catalogue.
+- [x] Production release AAB (si.ceyo.app, versionCode 13, app.ceyo.si host, signed); Play products, base plans, 3-day trial and first-month offers verified active via Play API.
+- [ ] Owner will publish these web changes to app.ceyo.si later (domain lives in another workspace); until then the store app shows the older site and phone tools/floating assistant cannot reach the new endpoints.
 - [x] Transparent system splash; retain steady 3-second home AgentOrb.
 - [x] Bounded permitted device photos in +; original URI attachment, Android camera-only tile, unchanged design.
 - [x] Wake-up call intent recognizes Arabic/English requests and cancellations; actual scheduling remains the existing authenticated call tool.
