@@ -1,5 +1,14 @@
 # Roadmap — Android 1.3.0
 
+## Current pass — 2026-11-30
+- [ ] Remove intermediate native robot; retain steady 3-second home robot.
+- [ ] Device gallery thumbnails in + without redesign; Android camera-only tile.
+- [ ] Wake-up requests authorize scheduled calls with cancellation safeguards.
+- [ ] Single call notification and policy-compliant full-screen ringing access.
+- [ ] Center task entry and add native home-screen voice memo utility.
+- [ ] Floating assistant independent of MainActivity; verify real audio ownership.
+- [ ] Signed test APK, publish matching web changes, delivery and honest verification.
+
 Done in first test build: version 1.3.0, animated robot splash, no long-press copy, "Ask Ceyo" text action, icon shortcuts.
 
 - Done: Tools + Market widgets, robot splash, contacts/location permissions, app lock, PiP calls, in-app update/review, predictive back
